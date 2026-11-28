@@ -24,6 +24,18 @@ sudo apt update && sudo apt install -y git build-essential cmake python3 wget
 ```
 Installs Git, the C++ compiler, CMake and Python. `sudo` runs as administrator (asks for your Linux password); `apt` is Ubuntu's app installer.
 
+If `apt` gets stuck on "Connecting to archive.ubuntu.com", press `Ctrl+C` and try these, then rerun the line above:
+
+```bash
+echo 'Acquire::ForceIPv4 "true";' | sudo tee /etc/apt/apt.conf.d/99force-ipv4
+```
+Makes `apt` use IPv4 only; a hanging IPv6 connection is a common WSL cause.
+
+```bash
+sudo sed -i 's|http://archive.ubuntu.com|http://cl.archive.ubuntu.com|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2>/dev/null
+```
+Switches Ubuntu's package server to the Chilean mirror (same packages, closer server).
+
 ```bash
 wget https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64/cuda-keyring_1.1-1_all.deb
 sudo dpkg -i cuda-keyring_1.1-1_all.deb

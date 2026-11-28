@@ -31,6 +31,21 @@ echo 'Acquire::ForceIPv4 "true";' | sudo tee /etc/apt/apt.conf.d/99force-ipv4
 ```
 Makes `apt` use IPv4 only; a hanging IPv6 connection is a common WSL cause.
 
+To compare the default and Chilean mirrors before switching (changes nothing, saves nothing):
+
+```bash
+for m in archive.ubuntu.com cl.archive.ubuntu.com; do
+  echo "== $m"
+  curl -4 -o /dev/null -s -w "connect %{time_connect}s, speed %{speed_download} bytes/s\n" --max-time 30 http://$m/ubuntu/ls-lR.gz
+done
+```
+Downloads the same large index file from each server for up to 30 s and prints the connection time and speed. Higher speed and lower connect time is better. Without `curl`, use `wget -4 -O /dev/null http://$m/ubuntu/ls-lR.gz` and read the speed at the end.
+
+To see which mirror is active:
+```bash
+grep -rh "^URIs:\|^deb " /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null
+```
+
 ```bash
 sudo sed -i 's|http://archive.ubuntu.com|http://cl.archive.ubuntu.com|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2>/dev/null
 ```

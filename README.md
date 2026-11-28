@@ -9,3 +9,5 @@ This branch contains the two mechanical generators used to study what changes wh
 | 3. [PlanarClot · 2D mechanics](src/mechanics_2d/) | Generate and evolve independent planar slabs from seeds. This is a separate workflow, not a post-processing step on the native clot. |
 
 [Manuscript (PDF)](paper/main2vPT.pdf) · [LaTeX source and figures](paper/)
+
+For the three native 3D cylinders on an RTX 5060 or 5080, see [run without compiling](src/mechanics_3d/README.md#run-without-compiling-rtx-5060--5080). The Linux/WSL2 executable is included in this branch.

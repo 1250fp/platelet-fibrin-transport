@@ -1,1 +1,5 @@
 *.sh text eol=lf
+prebuilt/linux-x86_64-sm120/bend-model binary
+prebuilt/linux-x86_64-sm120/libcudart.so.12 binary
+prebuilt/linux-x86_64-sm120/LICENSE-NVIDIA.txt -text
+prebuilt/linux-x86_64-sm120/SHA256SUMS text eol=lf

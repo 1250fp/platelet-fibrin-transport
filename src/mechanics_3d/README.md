@@ -24,7 +24,18 @@ Removed from the original tree: per-folder Makefiles and CMake files, editor swa
 
 **Known bug (not fixed):** the Params file header writes `minZ`/`maxZ` from `minX`/`maxX` (`src/Storage.cu` lines 278–279). The State-file header is correct.
 
-## Build (Linux or WSL2, NVIDIA GPU)
+## Run without compiling (RTX 5060 / 5080)
+
+Use a fresh checkout or **Download ZIP** of the `unified-layout` branch. From its root, open Ubuntu 24.04 (x86-64 Linux or WSL2) with an NVIDIA driver that supports CUDA 12.9 and a GPU with compute capability 12.0. The solver and its CUDA runtime are [included](prebuilt/linux-x86_64-sm120/); **CMake and nvcc are not needed**. Python 3 is used only to create the ParaView series.
+
+```bash
+cd src/mechanics_3d
+bash run.sh examples/cylinder_R24_H32_seed1.xml
+```
+
+For the other clots, substitute `seed2.xml` or `seed3.xml` for `seed1.xml` in that filename. If a ZIP extractor removed the executable permission, run `chmod +x prebuilt/linux-x86_64-sm120/bend-model` once. The launcher checks the bundled files against their SHA-256 checksums before use. If you compiled a local `build/bend-model`, the launcher uses that instead and prints which executable it selected.
+
+## Optional: build from source (Linux or WSL2, NVIDIA GPU)
 
 You need the CUDA toolkit 12.x (12.8 or newer for RTX 50-series), CMake ≥ 3.24 and g++.
 

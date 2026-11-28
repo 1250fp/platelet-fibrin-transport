@@ -2,6 +2,7 @@
 build/
 build-*/
 bend-model
+!prebuilt/linux-x86_64-sm120/bend-model
 *.o
 *.obj
 *.a

@@ -25,9 +25,9 @@ cd ~
 Go to your Linux home folder, where the code will live.
 
 ```bash
-git clone --branch labaway --single-branch https://github.com/1250fp/platelet-fibrin-transport.git
+git clone --branch unified-layout --single-branch https://github.com/1250fp/platelet-fibrin-transport.git
 ```
-Downloads this branch (`labaway`) of the repository into a new folder `platelet-fibrin-transport`. `--single-branch` skips the other branches. It contains the same code as `unified-layout` plus this guide.
+Downloads the main code branch (`unified-layout`) into a new folder `platelet-fibrin-transport`. `--single-branch` skips the other branches. This guide lives only on the `labaway` branch; read it on GitHub, it is not part of the downloaded code.
 
 ```bash
 cd platelet-fibrin-transport/src/mechanics_3d

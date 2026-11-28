@@ -15,7 +15,36 @@ Shows the GPU and what is running on it. The RTX 5080 should be listed. If anoth
 nvcc --version
 cmake --version
 ```
-Show the installed CUDA compiler and CMake. You need **CUDA 12.8 or newer** (the RTX 5080, architecture `120`, is supported from 12.8) and **CMake 3.24 or newer**. If `nvcc` is "not found", the CUDA toolkit for WSL-Ubuntu is missing or not on the PATH (see the note at the end).
+Show the installed CUDA compiler and CMake. You need **CUDA 12.8 or newer** (the RTX 5080, architecture `120`, is supported from 12.8) and **CMake 3.24 or newer**. If `nvcc` is "not found", the CUDA toolkit for WSL-Ubuntu is missing or not on the PATH (see step 0b).
+
+## 0b. Install the tools (once, only if `nvcc` or `cmake` is "not found")
+
+```bash
+sudo apt update && sudo apt install -y git build-essential cmake python3 wget
+```
+Installs Git, the C++ compiler, CMake and Python. `sudo` runs as administrator (asks for your Linux password); `apt` is Ubuntu's app installer.
+
+```bash
+wget https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64/cuda-keyring_1.1-1_all.deb
+sudo dpkg -i cuda-keyring_1.1-1_all.deb
+sudo apt update && sudo apt install -y cuda-toolkit-12-8
+```
+The first two lines make Ubuntu trust NVIDIA's package source; the third installs the CUDA 12.8 toolkit for WSL (a few GB). It contains `nvcc`, the GPU compiler, and **no** Linux driver: WSL uses the Windows driver, which is correct.
+
+```bash
+echo 'export PATH=/usr/local/cuda/bin:$PATH' >> ~/.bashrc && source ~/.bashrc
+```
+Adds the CUDA folder to the PATH (the list of places Linux looks for commands), now and in every new terminal.
+
+```bash
+nvcc --version
+cmake --version
+```
+Check again: `nvcc` should say release 12.8 and CMake 3.24 or newer. If CMake is older (Ubuntu 22.04 ships 3.22):
+```bash
+sudo apt install -y pipx && pipx install cmake && pipx ensurepath
+```
+then close and reopen Ubuntu.
 
 ## 1. Get the code (once)
 

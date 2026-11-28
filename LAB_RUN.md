@@ -51,6 +51,14 @@ sudo sed -i 's|http://archive.ubuntu.com|http://cl.archive.ubuntu.com|g' /etc/ap
 ```
 Switches Ubuntu's package server to the Chilean mirror (same packages, closer server).
 
+To go back to the default mirror (and optionally undo the IPv4 setting):
+```bash
+sudo sed -i 's|http://cl.archive.ubuntu.com|http://archive.ubuntu.com|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2>/dev/null
+sudo apt update
+sudo rm /etc/apt/apt.conf.d/99force-ipv4
+```
+The first line swaps the Chilean server back to the default, the second refreshes the package list, the third removes the IPv4-only setting (skip it if you want to keep IPv4).
+
 ```bash
 wget https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64/cuda-keyring_1.1-1_all.deb
 sudo dpkg -i cuda-keyring_1.1-1_all.deb

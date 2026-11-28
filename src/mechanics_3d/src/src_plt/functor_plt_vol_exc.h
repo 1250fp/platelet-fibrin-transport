@@ -3,6 +3,7 @@
 
 #include <vector>
 #include "SystemStructures.h"
+#include "platelet_pair_lj.h"
 
 //This functor performs a volume exclusion for each platelet against 
 //fiber nodes and other platelets
@@ -136,9 +137,8 @@ struct functor_plt_vol_exc : public thrust::unary_function< U2CVec6, CVec3 >  {
         //pushing
         unsigned pushCounter = 0;
 		
-		// lennard-jones parameters. set so that when platelets start touching each other they first attract (for a short range and then repell)
-		double sigma=2.0 * pltR*pltRAdhesion/powf(2,1/6);
-		double eps=pltForce;
+        const double pair_zero = platelet_pair::zero_um(pltR, pltRAdhesion);
+        const double pair_energy = platelet_pair::energy_nN_um(pltForce);
 
         //go through all nodes that might be pushed
         for( unsigned id_count = beginIndexNode; id_count < endIndexNode; id_count++){
@@ -218,22 +218,12 @@ struct functor_plt_vol_exc : public thrust::unary_function< U2CVec6, CVec3 >  {
                       (vecN_PZ) * (vecN_PZ));
       
       
-                  //check pushcounter
-                  //repulsion if fiber and platelet overlap
-                  if (dist < (2.0 * pltR ) )  {
-                      //node only affects plt position if it is pulled.
-                      //Determine direction of force based on positions and multiply magnitude force
-					  
-					  //Lennard-Jones force coeff
-					  double LJF=12.0*eps*(pow(sigma,12)/pow(dist,13)-pow(sigma,6)/pow(dist,7));
-					  
-                      double forcePltX = -(vecN_PX / dist) * (pltForce) *LJF;// (dist * dist + dist - pltR) / (dist * dist);//(1.0 + 2.0 * pltR - dist);
-                      double forcePltY = -(vecN_PY / dist) * (pltForce) *LJF;// (dist * dist + dist - pltR) / (dist * dist);//(1.0 + 2.0 * pltR - dist);
-                      double forcePltZ = -(vecN_PZ / dist) * (pltForce) *LJF;// (dist * dist + dist - pltR) / (dist * dist);//(1.0 + 2.0 * pltR - dist);
-                      //count force for plt.
-                      sumPltForceX += (-1.0) * forcePltX;
-                      sumPltForceY += (-1.0) * forcePltY;
-                      sumPltForceZ += (-1.0) * forcePltZ;
+                  if (dist < 2.0 * pltR) {
+                      const double radial = platelet_pair::radial_nN(dist, pair_zero, pair_energy, 2.0 * pltR);
+                      // vecN_P points from the other platelet toward this platelet.
+                      sumPltForceX += (vecN_PX / dist) * radial;
+                      sumPltForceY += (vecN_PY / dist) * radial;
+                      sumPltForceZ += (vecN_PZ / dist) * radial;
                   }
               }
           }

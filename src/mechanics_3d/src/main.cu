@@ -512,6 +512,11 @@ void run_time_advance(int argc, char** argv) {
 
 int main(int argc, char** argv)
 {
+#ifdef CLOT_ARCHIVED_PAIR_CONTACT
+    std::cout << "Platelet-pair contact: archived (force zero = core diameter)" << std::endl;
+#else
+    std::cout << "Platelet-pair contact: published (force zero = core diameter / 2^(1/6))" << std::endl;
+#endif
 	std::cout << argc << std::endl;
 	std::string mode = argv[1];
 	if (mode=="reset"){

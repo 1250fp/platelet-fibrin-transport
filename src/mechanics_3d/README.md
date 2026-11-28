@@ -10,14 +10,15 @@ Modifications by Paolo Teppa.
 
 ## Changes from the original
 
-Only 5 source files differ from Michael's code. Formulas, parameters, integrator and random-number code are unchanged.
+The integrator and random-number code are retained. The modifications below include a change to the platelet–platelet contact law for new runs.
 
 1. **Force-bound fix** (`src/functor_misc.h`, lines 34 and 71): `maxNodeCount(maxNodeCount)` changed to `maxNodeCount(_maxNodeCount)`. The original initialised the bound from itself, an uninitialized value, in the functors that add torsion, platelet arm-node, platelet field-node and volume-exclusion forces to the nodes. **This can change results** relative to the original.
 2. **Params export fix** (`src/src_fibrin/functor_calc_strain_params.h`): edge strain `(L-L0)/L0` and alignment `|dz/L|` are looked up in the correct neighbour slot. Invalid entries are written as NaN. In the original these output columns were mostly garbage. Output only, no effect on the dynamics.
 3. **Optional stop time** (`src/System.cu`): the environment variable `MICHAEL_FINAL_TIME_SECONDS` sets the simulated end time. Without it, runs stop at the original 2700 s (45 min).
 4. **Faster output** (`src/Storage.cu`): one bulk device-to-host copy per snapshot, and `'\n'` instead of `std::endl`. Written values and formatting are unchanged.
 5. **Thrust compatibility** (`src/SystemStructures.h`): `thrust::get<0>(x)` and an added include, needed by CUDA 12's Thrust.
-6. **Build**: a single `CMakeLists.txt` that builds Release (`-O3`), C++14, CUDA 12, without fast-math. The original was a CUDA 10 debug build (`-g -G`). Expect statistical agreement with the original, not identical trajectories.
+6. **Build**: a single `CMakeLists.txt` that builds Release (`-O3`), C++14, CUDA 12, without fast-math. The original was a CUDA 10 debug build (`-g -G`).
+7. **Platelet–platelet contact**: new builds use the published radial force `F(r) = 12 ε/r [(σ/r)^12 − (σ/r)^6]` inside `0 < r < 2 R_p`, and zero at and beyond the cutoff (Michael et al., Supplementary Note 1.1, Eq. 8). Here σ is the force zero, `2 R_p × adhesion_fraction / 2^(1/6)`. The deposited expression used integer division in `powf(2,1/6)`, giving **2.034 µm** instead of **1.81209 µm** at the default radius (1.13 µm) and fraction (0.90). The effective energy **16 nN·µm** is unchanged: the numerical platelet–fibrin adhesion value (4 nN) enters twice, not the filopodial traction. Cutoff: **2.26 µm**. Old clots were generated with the earlier law; do not relabel them as corrected.
 
 Removed from the original tree: per-folder Makefiles and CMake files, editor swap files, sample XMLs, unused glm headers, and pugixml docs, scripts and prebuilt library. The original reset or resume mode (`bend-model reset ...`) is still in `main.cu`, but it does not reliably restore every state field, so start runs from an XML.
 
@@ -34,6 +35,17 @@ cmake --build build -j4         # each nvcc job needs ~1-2 GB RAM; plain -j can 
 ```
 
 This produces `build/bend-model`.
+
+To reproduce the former contact law, configure a separate build directory with
+`-DCLOT_ARCHIVED_PAIR_CONTACT=ON`. This reproduces the previous *force law*, not
+necessarily bitwise-identical trajectories. The solver logs the contact mode on
+startup. To check the corrected and archived forces on your GPU:
+
+```bash
+cmake -S . -B build -DCLOT_BUILD_PAIR_TESTS=ON
+cmake --build build -j4
+ctest --test-dir build --output-on-failure
+```
 
 ## Run
 

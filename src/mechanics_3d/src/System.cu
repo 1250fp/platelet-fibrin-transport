@@ -164,18 +164,7 @@ void System::solveSystem() {
 	generalParams.epsilon = (1.0) *
 		sqrt(6.0*generalParams.kB * generalParams.temperature * generalParams.dtTemp / generalParams.viscousDamp_Fibrin);
 
-	double final_time = 45.0 * 60.0;
-    // Optional pilot limit. Without the environment variable the original limit is preserved.
-    if (const char* text = std::getenv("MICHAEL_FINAL_TIME_SECONDS")) {
-        char* end = nullptr;
-        errno = 0;
-        const double requested = std::strtod(text, &end);
-        if (errno != 0 || end == text || *end != '\0' || !std::isfinite(requested) || requested <= 0.0) {
-            throw std::runtime_error("MICHAEL_FINAL_TIME_SECONDS must be finite and positive");
-        }
-        final_time = requested;
-        std::cout << "Pilot simulated-time limit: " << final_time << " seconds" << std::endl;
-    }//convert seconds to minutes requires *60
+	constexpr double final_time = 1800.0; // paper protocol, seconds of model evolution
 
 	//Fill force with zero to double check
 	thrust::fill(nodeInfoVecs.nodeForceX.begin(),nodeInfoVecs.nodeForceX.end(),0);
@@ -194,10 +183,11 @@ void System::solveSystem() {
 
 		double time_iter = (generalParams.iterationCounter);
 
-		//Simulations force quite after 45 minutes of real time running 
-		if ((time_iter * generalParams.dtTemp) > final_time ) {
+		// The 1800 s snapshot was written by the preceding iteration.
+		if (time_iter * generalParams.dtTemp >= final_time) {
 			generalParams.runSim = false;
-		};
+			break;
+		}
 		
 		generalParams.iterationCounter++;
 		/*std::cout<<"iter: " << generalParams.iterationCounter << std::endl;

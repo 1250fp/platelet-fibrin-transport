@@ -20,11 +20,7 @@ __global__ void two_platelets(double r, double* result) {
 }
 
 int main() {
-#ifdef CLOT_ARCHIVED_PAIR_CONTACT
-    constexpr double zero = 2.034;
-#else
     constexpr double zero = 1.81208799269745;
-#endif
     if (std::abs(platelet_pair::zero_um(1.13, .9) - zero) > 1e-14 ||
         platelet_pair::energy_nN_um(4.) != 16.) return 1;
     double* device = nullptr;

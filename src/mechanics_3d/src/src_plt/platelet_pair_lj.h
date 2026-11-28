@@ -7,16 +7,11 @@
 #endif
 
 namespace platelet_pair {
-// The paper's sigma is the zero of the radial FORCE. The deposited code used
-// powf(2,1/6), i.e. an integer zero exponent. The archive mode retains that scale.
+// The published sigma is the zero of the radial force.
 PP_INLINE double zero_um(double platelet_radius_um, double adhesion_fraction) {
     const double core = 2.0 * platelet_radius_um * adhesion_fraction;
-#ifdef CLOT_ARCHIVED_PAIR_CONTACT
-    return core;
-#else
     constexpr double sixth_root_of_two = 1.1224620483093729814;
     return core / sixth_root_of_two;
-#endif
 }
 
 PP_INLINE double energy_nN_um(double platelet_fibrin_force_nN) {

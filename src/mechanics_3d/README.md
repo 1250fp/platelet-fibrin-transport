@@ -14,13 +14,13 @@ The integrator and random-number code are retained. The modifications below incl
 
 1. **Force-bound fix** (`src/functor_misc.h`, lines 34 and 71): `maxNodeCount(maxNodeCount)` changed to `maxNodeCount(_maxNodeCount)`. The original initialised the bound from itself, an uninitialized value, in the functors that add torsion, platelet arm-node, platelet field-node and volume-exclusion forces to the nodes. **This can change results** relative to the original.
 2. **Params export fix** (`src/src_fibrin/functor_calc_strain_params.h`): edge strain `(L-L0)/L0` and alignment `|dz/L|` are looked up in the correct neighbour slot. Invalid entries are written as NaN. In the original these output columns were mostly garbage. Output only, no effect on the dynamics.
-3. **Optional stop time** (`src/System.cu`): the environment variable `MICHAEL_FINAL_TIME_SECONDS` sets the simulated end time. Without it, runs stop at the original 2700 s (45 min).
+3. **Paper protocol**: 1800 simulated seconds, with a fixed 0.001 s time step; one XML per fresh run.
 4. **Faster output** (`src/Storage.cu`): one bulk device-to-host copy per snapshot, and `'\n'` instead of `std::endl`. Written values and formatting are unchanged.
 5. **Thrust compatibility** (`src/SystemStructures.h`): `thrust::get<0>(x)` and an added include, needed by CUDA 12's Thrust.
 6. **Build**: a single `CMakeLists.txt` that builds Release (`-O3`), C++14, CUDA 12, without fast-math. The original was a CUDA 10 debug build (`-g -G`).
 7. **Platelet–platelet contact**: new builds use the published radial force `F(r) = 12 ε/r [(σ/r)^12 − (σ/r)^6]` inside `0 < r < 2 R_p`, and zero at and beyond the cutoff (Michael et al., Supplementary Note 1.1, Eq. 8). Here σ is the force zero, `2 R_p × adhesion_fraction / 2^(1/6)`. The deposited expression used integer division in `powf(2,1/6)`, giving **2.034 µm** instead of **1.81209 µm** at the default radius (1.13 µm) and fraction (0.90). The effective energy **16 nN·µm** is unchanged: the numerical platelet–fibrin adhesion value (4 nN) enters twice, not the filopodial traction. Cutoff: **2.26 µm**. Old clots were generated with the earlier law; do not relabel them as corrected.
 
-Removed from the original tree: per-folder Makefiles and CMake files, editor swap files, sample XMLs, unused glm headers, and pugixml docs, scripts and prebuilt library. The original reset or resume mode (`bend-model reset ...`) is still in `main.cu`, but it does not reliably restore every state field, so start runs from an XML.
+Removed from the original tree: per-folder Makefiles and CMake files, editor swap files, sample XMLs, unused glm headers, and pugixml docs, scripts and prebuilt library. The unreliable upstream reset mode is not exposed; start from a fresh XML.
 
 **Known bug (not fixed):** the Params file header writes `minZ`/`maxZ` from `minX`/`maxX` (`src/Storage.cu` lines 278–279). The State-file header is correct.
 
@@ -34,33 +34,17 @@ cmake --build build -j4         # each nvcc job needs ~1-2 GB RAM; plain -j can 
 # other GPUs: cmake -S . -B build -DCMAKE_CUDA_ARCHITECTURES=89   (RTX 40; 86 = RTX 30)
 ```
 
-This produces `build/bend-model`.
+This produces `build/bend-model`. Run `ctest --test-dir build --output-on-failure` to check the pair force on your GPU.
 
-To reproduce the former contact law, configure a separate build directory with
-`-DCLOT_ARCHIVED_PAIR_CONTACT=ON`. This reproduces the previous *force law*, not
-necessarily bitwise-identical trajectories. The solver logs the contact mode on
-startup. To check the corrected and archived forces on your GPU:
+## Run one clot
 
 ```bash
-cmake -S . -B build -DCLOT_BUILD_PAIR_TESTS=ON
-cmake --build build -j4
-ctest --test-dir build --output-on-failure
+./run.sh examples/cylinder_R24_H32_seed1.xml
 ```
 
-## Run
+Only the XML is needed. The launcher copies it, runs the fixed 30-minute protocol, and indexes the VTK files for ParaView. Output goes to a **new** `runs/<input>_1800s/` folder under the directory you launch from. Existing output is never reused. Change the XML to change the initial clot; the XML generator is a separate step. For this study use the standard parameter set in the three example XMLs.
 
-```bash
-./run.sh examples/cylinder_R24_H32_seed1.xml          # 1800 simulated s, dt = 0.001
-./run.sh my_clot.xml 600 /path/to/output              # 600 s, custom folder
-```
-
-`run.sh` creates the output folder (default `runs/<input>_<T>s/`, which must be empty), copies the XML into it as `input.xml`, then runs the solver there and writes `execution.log` and `exit_code.txt`. To call the solver directly:
-
-```bash
-MICHAEL_FINAL_TIME_SECONDS=1800 ./build/bend-model -dt=0.001 input.xml
-```
-
-The XML path must be the last argument. `-dt` defaults to 0.001.
+There is one platelet-pair force in the new executable. For historical comparisons, the [older implementation](https://github.com/1250fp/platelet-fibrin-transport/tree/20e8a7e6fd84b12f12c20a1381438b00a9c047c2/src/mechanics_3d) remains in Git. Do not use the new executable to label old clots as corrected.
 
 ## Input
 
@@ -73,7 +57,7 @@ The solver writes three folders into the working directory, named after the run 
 - `Params__*/Param_<t>.sta`: per-snapshot text summaries (time, domain, node, platelet and edge data).
 - `Animation__*/`: `.vtk` files for ParaView (`FibrinNetwork_NNNNN.vtk`, `PlateletNNNNN.vtk`, `PlateletConnNNNNN.vtk`).
 
-`tools/make_vtk_series.py` (Python 3, standard library only) writes `.vtk.series` indexes so ParaView shows the real simulated times. Run it after a successful run:
+`tools/make_vtk_series.py` (Python 3, standard library only) writes `.vtk.series` indexes so ParaView shows the real simulated times. The launcher runs it automatically after a successful simulation; to verify existing indexes:
 
 ```bash
 python3 tools/make_vtk_series.py runs/<run_folder> --expected-final-time 1800

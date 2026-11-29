@@ -29,12 +29,15 @@ def slab_config(m, rep, slab, f0):
     platelets = round((2.2 + k) * (45 / CAPSULE_SAMPLE1_VOLUME_UM3) * math.pi * 24.**2)
     return PlanarClotConfig(seed=base + m*(rep-1) + slab-1, mechanical_layers=m,
         effective_thickness_um=k, layer_spacing_um=k, platelet_count=platelets,
-        filopodia_f0_nN=f0, duration_s=horizon, output_interval_s=30., mechanics_backend="cuda")
+        filopodia_f0_nN=f0, duration_s=horizon, mechanics_backend="cuda")
 
 
-def schedule(duration):
-    regular = np.arange(0., duration, 30.)
-    return np.unique(np.r_[regular, [t for t in (1, 2, 5, 10, 15, 20, 45) if t < duration], duration])
+def schedule(duration, output_interval_s=PlanarClotConfig.output_interval_s):
+    """Save at the configured cadence, early study times, restart points and endpoint."""
+    regular = np.arange(0., duration, output_interval_s)
+    early = [t for t in (1, 2, 5, 10, 15, 20, 45) if t < duration]
+    checkpoints = np.arange(CHECKPOINT_SECONDS, duration, CHECKPOINT_SECONDS)
+    return np.unique(np.r_[regular, early, checkpoints, duration])
 
 
 def provenance():
@@ -142,7 +145,7 @@ def verify(ck, cfg, times, prov):
 
 
 def run_slab(cfg, path, m, rep, slab, prov):
-    times = schedule(cfg.duration_s)
+    times = schedule(cfg.duration_s, cfg.output_interval_s)
     steps = np.rint(times / cfg.dt_s).astype(np.int64)
     if path.exists():
         with np.load(path, allow_pickle=False) as ck:

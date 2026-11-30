@@ -13,11 +13,13 @@ py -m planarclot --m 8 --rep 1 --f0 2.233
 
 The example is also the default. `--out PATH` is optional (default: `runs_corrected`). No config file, solver profile, or manually assigned seeds. Use the same command to resume or skip finished slabs. Use a fresh output directory for new code; the program refuses to mix incompatible or historical archives.
 
-| Slabs (m) | Thickness | Platelets per slab | Replicas | Traction (nN) | Model time |
-|---|---|---|---|---|---|
-| 4 | 8 µm | 14 | 1–3 | 2.233 | 10 min |
-| 8 | 4 µm | 9 | 1–6 | 0, 2.233, 4.466 | 30 min |
-| 16 | 2 µm | 6 | 1–3 | 2.233 | 30 min |
+Every stack runs for **30 minutes of model time** (68 saved frames per slab). There is no duration setting on the command line.
+
+| Slabs (m) | Thickness | Platelets per slab | Replicas | Traction (nN) |
+|---|---|---|---|---|
+| 4 | 8 µm | 14 | 1–3 | 2.233 |
+| 8 | 4 µm | 9 | 1–6 | 0, 2.233, 4.466 |
+| 16 | 2 µm | 6 | 1–3 | 2.233 |
 
 At fixed m and replica, changing traction reuses the same initial geometry and arm counts. Thickness and element counts are derived, not extra choices. [The runner](planarclot/mechanical_runner.py) contains the study design, seed rule and snapshot schedule; [the configuration](planarclot/config.py) lists the physical constants in µm, nN and s.
 

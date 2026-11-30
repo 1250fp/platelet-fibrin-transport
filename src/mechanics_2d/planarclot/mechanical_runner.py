@@ -13,8 +13,8 @@ from .config import CAPSULE_SAMPLE1_VOLUME_UM3, PlanarClotConfig
 from .geometry import build_initial_state
 from .cuda_mechanics import _Buffer, integrate_interval_cuda
 
-# m -> first seed, number of replicas, observed horizon (seconds of model evolution).
-DESIGN = {4: (5000, 3, 600), 8: (5100, 6, 1800), 16: (5200, 3, 1800)}
+# m -> first seed, number of replicas, target horizon (seconds of model evolution).
+DESIGN = {4: (5000, 3, 1800), 8: (5100, 6, 1800), 16: (5200, 3, 1800)}
 TRACTIONS = (0., 2.233, 4.466)
 CHECKPOINT_SECONDS = 300.
 

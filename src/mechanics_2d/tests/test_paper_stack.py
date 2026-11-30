@@ -14,7 +14,7 @@ from planarclot.geometry import junction_degree_targets
 class PaperStackTests(unittest.TestCase):
     def test_design_and_schedule(self):
         records = []
-        for m, platelets, count, frames, base in [(4, 14, 246, 28, 5000), (8, 9, 123, 68, 5100), (16, 6, 61, 68, 5200)]:
+        for m, platelets, count, base in [(4, 14, 246, 5000), (8, 9, 123, 5100), (16, 6, 61, 5200)]:
             for f0 in (runner.TRACTIONS if m == 8 else (2.233,)):
                 for rep in range(1, runner.DESIGN[m][1] + 1):
                     records.append(m)
@@ -29,7 +29,8 @@ class PaperStackTests(unittest.TestCase):
                         expected = sorted({*range(0, int(c.duration_s)+1, 30), 1, 2, 5, 10, 15, 20, 45})
                         np.testing.assert_array_equal(times, expected)
                         np.testing.assert_array_equal(times, runner.schedule(c.duration_s))
-                        self.assertEqual(len(times), frames)
+                        self.assertEqual(c.duration_s, 1800)
+                        self.assertEqual(len(times), 68)
         self.assertEqual((len(records), sum(records)), (24, 204))
 
     def test_nondefault_interval_keeps_early_times_checkpoint_and_endpoint(self):

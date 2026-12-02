@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from .config import PlanarClotConfig
-from .state import J_PER_NN_UM, K_B_J_PER_K, SimulationState, kbt_nN_um, rms_vectors
+from .state import SimulationState, kbt_nN_um
 
 
 def engineering_strain(distance_um, reference_um, config: PlanarClotConfig):
@@ -71,17 +71,16 @@ def pair_force_field(
     pairs: np.ndarray,
     reference_lengths: np.ndarray,
     config: PlanarClotConfig,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+) -> np.ndarray:
     """Central WLC forces for a list of node pairs (backbone or cohesion links).
 
     Each pair (a, b) carries F(gamma) along the unit vector from a to b. A
     positive (tensile) force pulls a towards b and b towards a with equal and
-    opposite vectors, so the pair force sums to zero. Returns per-node forces
-    (nN), per-pair strains and per-pair force magnitudes (nN).
+    opposite vectors, so the pair force sums to zero. Returns per-node forces (nN).
     """
     force = np.zeros_like(nodes)
     if len(pairs) == 0:
-        return force, np.empty(0), np.empty(0)
+        return force
     delta = nodes[pairs[:, 1]] - nodes[pairs[:, 0]]
     distance = np.linalg.norm(delta, axis=1)
     safe = np.maximum(distance, 1e-12)
@@ -89,29 +88,23 @@ def pair_force_field(
     vector = magnitude[:, None] * delta / safe[:, None]
     np.add.at(force, pairs[:, 0], vector)
     np.add.at(force, pairs[:, 1], -vector)
-    strain = engineering_strain(distance, reference_lengths, config)
-    return force, strain, magnitude
+    return force
 
 
 def backbone_and_cohesion_forces(
     state: SimulationState, config: PlanarClotConfig
-) -> tuple[np.ndarray, float, float]:
-    """Total stretch force from fibre backbone segments plus cohesion links.
-
-    Returns per-node force (nN), its RMS and the largest absolute backbone strain.
-    """
-    backbone, strain, _ = pair_force_field(
+) -> np.ndarray:
+    """Total per-node stretch force (nN) from backbone segments and cohesive links."""
+    total = pair_force_field(
         state.nodes_um, state.backbone_pairs, state.backbone_L0_um, config
     )
-    total = backbone
     if state.cohesion_pairs:
         pairs = np.asarray(state.cohesion_pairs, dtype=int).reshape((-1, 2))
-        cohesive, _, _ = pair_force_field(
+        cohesive = pair_force_field(
             state.nodes_um, pairs, np.asarray(state.cohesion_L0_um), config
         )
         total = total + cohesive
-    maximum = float(np.max(np.abs(strain))) if len(strain) else 0.0
-    return total, rms_vectors(total), maximum
+    return total
 
 
 def local_node_stiffness_nN(

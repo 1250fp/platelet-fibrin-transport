@@ -144,7 +144,7 @@ def verify(ck, cfg, times, prov):
     return k
 
 
-def run_slab(cfg, path, m, rep, slab, prov, *, diagnostics=False):
+def run_slab(cfg, path, m, rep, slab, prov):
     times = schedule(cfg.duration_s, cfg.output_interval_s)
     steps = np.rint(times / cfg.dt_s).astype(np.int64)
     if path.exists():
@@ -195,20 +195,9 @@ def run_slab(cfg, path, m, rep, slab, prov, *, diagnostics=False):
         snap()
     try:
         for end in steps[len(nodes):]:
-            if diagnostics:
-                start = state.step
-                peak_degree, peak_move, n_internal = 0, 0., 0
             while state.step < end:
-                report = integrate_interval_cuda(state, cfg, None, cfg.dt_s, diagnostics=diagnostics)
-                if diagnostics:
-                    peak_degree = max(peak_degree, report.maximum_cohesion_degree)
-                    peak_move = max(peak_move, report.max_node_displacement_um, report.max_platelet_displacement_um)
-                    n_internal += report.internal_substeps
+                integrate_interval_cuda(state, cfg, None, cfg.dt_s)
             snap()
-            if diagnostics:
-                print(f"[diagnostic seed={cfg.seed} steps={start+1}-{state.step}] "
-                      f"peak_cohesive_degree={peak_degree} peak_displacement_um={peak_move:.6g} "
-                      f"internal_substeps={n_internal}", flush=True)
             if end < steps[-1] and end % round(CHECKPOINT_SECONDS / cfg.dt_s) == 0:
                 save(ckpt)
         save(path)
@@ -222,7 +211,7 @@ def run_slab(cfg, path, m, rep, slab, prov, *, diagnostics=False):
                     buf.pointer = None
 
 
-def run_stack(m, rep, f0, out, *, diagnostics=False):
+def run_stack(m, rep, f0, out):
     slab_config(m, rep, 1, f0)  # reject a non-paper combination before creating output
     folder = Path(out) / f"m{m}" / f"f{f0}" / f"rep{rep:02d}"
     prov = provenance()
@@ -232,5 +221,5 @@ def run_stack(m, rep, f0, out, *, diagnostics=False):
             cfg.validate()
             path = folder / f"slab{slab:02d}_seed{cfg.seed}.npz"
             print(f"[{slab}/{m}] {path}", flush=True)
-            run_slab(cfg, path, m, rep, slab, prov, diagnostics=diagnostics)
+            run_slab(cfg, path, m, rep, slab, prov)
     return folder

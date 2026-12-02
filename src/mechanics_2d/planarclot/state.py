@@ -35,33 +35,6 @@ class SimulationState:
     step: int = 0
 
 
-@dataclass
-class ForceDiagnostics:
-    wlc_rms_nN: float = 0.0
-    bending_rms_nN: float = 0.0
-    contact_rms_nN: float = 0.0
-    filopodia_rms_nN: float = 0.0
-    max_backbone_strain: float = 0.0
-    max_total_node_force_nN: float = 0.0
-    max_total_platelet_force_nN: float = 0.0
-    net_internal_force_nN: float = 0.0
-    attached_filopodia: int = 0
-    platelet_overlap_count: int = 0
-    minimum_platelet_center_distance_um: float = float("inf")
-
-
-@dataclass
-class StepDiagnostics(ForceDiagnostics):
-    new_cohesion_links: int = 0
-    total_cohesion_links: int = 0
-    maximum_cohesion_degree: int = 0
-    max_node_displacement_um: float = 0.0
-    max_platelet_displacement_um: float = 0.0
-    internal_substeps: int = 1
-    node_diffusion_um2_s: float = 0.0
-    platelet_diffusion_um2_s: float = 0.0
-
-
 def kbt_nN_um(config: PlanarClotConfig) -> float:
     """Thermal energy k_B*T in nN*um (1 nN*um = 1e-15 J); ~4.14e-6 nN*um at 300 K."""
     return K_B_J_PER_K * config.temperature_K / J_PER_NN_UM
@@ -84,13 +57,6 @@ def cohesion_degrees(state: SimulationState) -> np.ndarray:
         degree[a] += 1
         degree[b] += 1
     return degree
-
-
-def rms_vectors(values: np.ndarray) -> float:
-    values = np.asarray(values, dtype=float)
-    if values.size == 0:
-        return 0.0
-    return float(np.sqrt(np.mean(np.sum(values * values, axis=1))))
 
 
 def max_vector_norm(values: np.ndarray) -> float:

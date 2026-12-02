@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import ctypes
 import importlib.metadata as metadata
-import math
 import os
 from pathlib import Path
 
@@ -19,9 +18,7 @@ import numpy as np
 
 from .config import PlanarClotConfig
 from .state import (
-    ForceDiagnostics,
     SimulationState,
-    StepDiagnostics,
     cohesion_degrees,
     kbt_nN_um,
     mobility_and_diffusion,
@@ -514,7 +511,7 @@ class CudaSession:
         self.barrier = self._i(3)
         self.partials = self._d(128)
         self.scratch = self._d(4)
-        self.result = self._d(17)
+        self.result = self._d(4)
 
     def _upload_static(self, state: SimulationState) -> None:
         pairs = _pairs(state.backbone_pairs, 2) if self.n_backbone else np.zeros((1, 2), np.int32)
@@ -868,7 +865,7 @@ class CudaSession:
             ctypes.c_int(self.candidate_stride),
         ])
         self.runtime.launch(arguments)
-        out = np.empty(17, dtype=np.float64)
+        out = np.empty(4, dtype=np.float64)
         self.runtime.download(out, self.result.pointer)
         return out
 
@@ -886,23 +883,17 @@ def integrate_interval_cuda(
     config: PlanarClotConfig,
     rng: np.random.Generator,
     interval_s: float,
-    *,
-    diagnostics: bool = True,
-) -> StepDiagnostics | None:
-    """Advance one interval; direct callers get the historical report unless opted out."""
+) -> None:
+    """Advance the state one outer interval, raising on a failed substep."""
     del rng
 
     session = _session(state, config)
-    new_links = 0
     if state.step % config.cohesion_search_stride == 0:
-        new_links = session.add_cohesion_links(state, config)
+        session.add_cohesion_links(state, config)
     session._upload_cohesion(state)
     remaining = float(interval_s)
     epsilon = max(1e-15, interval_s * 1e-12)
     substeps = 0
-    maximum_node_move = 0.0
-    maximum_platelet_move = 0.0
-    last = None
     try:
         while remaining > epsilon:
             if substeps >= config.max_internal_substeps:
@@ -921,8 +912,6 @@ def integrate_interval_cuda(
             session.noise_substeps += chunk_steps
             substeps += chunk_steps
             remaining = float(last[2])
-            maximum_node_move = max(maximum_node_move, float(last[3]))
-            maximum_platelet_move = max(maximum_platelet_move, float(last[4]))
             if status == 2:
                 raise RuntimeError(
                     f"Adaptive integrator exceeded {config.max_internal_substeps} substeps "
@@ -932,7 +921,7 @@ def integrate_interval_cuda(
                 raise FloatingPointError("Adaptive integration produced an invalid substep")
             if status == 4:
                 raise RuntimeError(
-                    f"Safety stop: a substep requested {float(last[16]):.6g} um, above "
+                    f"Safety stop: a substep requested {float(last[3]):.6g} um, above "
                     f"abort_displacement_um={config.abort_displacement_um:g}. No clip was applied."
                 )
             if status == 5:
@@ -947,38 +936,3 @@ def integrate_interval_cuda(
         session.download(state)
     state.time_s += float(interval_s)
     state.step += 1
-    # All safety checks, adaptive stepping and cohesion acceptance run in both modes.
-    if not diagnostics:
-        return None
-    _, _, node_d, platelet_d = mobility_and_diffusion(config)
-    if last is None or substeps == 0:
-        current = ForceDiagnostics()
-    else:
-        minimum = float(last[15])
-        current = ForceDiagnostics(
-            wlc_rms_nN=float(last[5]),
-            bending_rms_nN=float(last[6]),
-            contact_rms_nN=float(last[7]),
-            filopodia_rms_nN=0.0,
-            max_backbone_strain=float(last[8]),
-            max_total_node_force_nN=float(last[9]),
-            max_total_platelet_force_nN=float(last[10]),
-            net_internal_force_nN=float(math.hypot(float(last[11]), float(last[12]))),
-            attached_filopodia=int(last[13]),
-            platelet_overlap_count=int(last[14]),
-            minimum_platelet_center_distance_um=(
-                float("inf") if minimum >= 1e299 else minimum
-            ),
-        )
-    degree = cohesion_degrees(state)
-    return StepDiagnostics(
-        **current.__dict__,
-        new_cohesion_links=new_links,
-        total_cohesion_links=len(state.cohesion_pairs),
-        maximum_cohesion_degree=int(np.max(degree)) if len(degree) else 0,
-        max_node_displacement_um=maximum_node_move,
-        max_platelet_displacement_um=maximum_platelet_move,
-        internal_substeps=substeps,
-        node_diffusion_um2_s=node_d,
-        platelet_diffusion_um2_s=platelet_d,
-    )

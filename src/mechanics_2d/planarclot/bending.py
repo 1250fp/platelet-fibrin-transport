@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from .config import PlanarClotConfig
-from .state import SimulationState, rms_vectors
+from .state import SimulationState
 
 
 def _perp(vector: np.ndarray) -> np.ndarray:
@@ -54,8 +54,8 @@ def bending_triplet(
 
 def bending_force_field(
     state: SimulationState, config: PlanarClotConfig
-) -> tuple[np.ndarray, float]:
-    """Sum the bending forces of every stored hinge triplet; returns force and its RMS."""
+) -> np.ndarray:
+    """Sum the bending forces of every stored hinge triplet."""
     force = np.zeros_like(state.nodes_um)
     for triplet, phi0, dual in zip(
         state.bending_triples, state.bending_phi0_rad, state.bending_dual_L0_um
@@ -67,4 +67,4 @@ def bending_force_field(
         force[i] += fi
         force[j] += fj
         force[k] += fk
-    return force, rms_vectors(force)
+    return force

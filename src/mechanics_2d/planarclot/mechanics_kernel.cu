@@ -252,8 +252,7 @@ extern "C" __global__ void integrate_chunk(
             result[0] = 0.0;
             result[1] = (double)g_status[0];
             result[2] = remaining_in;
-            for (int i = 3; i < 17; ++i) result[i] = 0.0;
-            result[15] = INF_DISTANCE;
+            result[3] = 0.0;
         }
         return;
     }
@@ -272,15 +271,12 @@ extern "C" __global__ void integrate_chunk(
     }
     grid_sync(barrier_count, barrier_sense);
 
-    double local_strain = 0.0;
     for (int edge = gid; edge < n_backbone; edge += stride) {
         int a = backbone_pairs[2 * edge];
         int b = backbone_pairs[2 * edge + 1];
         double dx = node_x[b] - node_x[a];
         double dy = node_y[b] - node_y[a];
         double distance = hypot(dx, dy);
-        double safe_reference = fmax(backbone_l0[edge], 1e-12);
-        local_strain = fmax(local_strain, fabs(fmin((distance - backbone_l0[edge]) / safe_reference, gamma_max)));
         double magnitude = wlc_magnitude(distance, backbone_l0[edge], prefactor, contour_c, gamma_max);
         double safe = fmax(distance, 1e-12);
         double fx = magnitude * dx / safe;
@@ -363,21 +359,17 @@ extern "C" __global__ void integrate_chunk(
     grid_sync(barrier_count, barrier_sense);
 
     __syncthreads();
-    int overlaps_now = 0;
-    double min_now = INF_DISTANCE;
     if (leader && n_platelets >= 2) {
         for (int a = 0; a < n_platelets; ++a) {
             for (int b = a + 1; b < n_platelets; ++b) {
                 double dx = platelet_x[b] - platelet_x[a];
                 double dy = platelet_y[b] - platelet_y[a];
                 double distance = hypot(dx, dy);
-                if (distance < min_now) min_now = distance;
                 if (distance >= pair_cutoff) continue;
                 if (distance <= 1e-9) {
                     atomicExch(error_flag, 5);
                     continue;
                 }
-                if (distance < pair_cutoff) overlaps_now += 1;
                 double q = sigma / distance;
                 double q6 = pow6(q);
                 double scalar = 12.0 * pair_energy * q6 * (q6 - 1.0) / distance;
@@ -397,7 +389,6 @@ extern "C" __global__ void integrate_chunk(
     grid_sync(barrier_count, barrier_sense);
     int failed = g_status[0];
 
-    int local_attached = 0;
     if (!failed && max_arms > 0) {
         for (int p = gid; p < n_platelets; p += stride) {
             double cx = platelet_x[p];
@@ -438,7 +429,6 @@ extern "C" __global__ void integrate_chunk(
                 atomicAdd(contact_ny + node, fy);
                 px -= fx;
                 py -= fy;
-                local_attached += 1;
             }
             contact_px[p] += px;
             contact_py[p] += py;
@@ -448,81 +438,34 @@ extern "C" __global__ void integrate_chunk(
 
     double local_node_force = 0.0;
     double local_platelet_force = 0.0;
-    double local_wlc_sq = 0.0;
-    double local_bend_sq = 0.0;
-    double local_contact_sq = 0.0;
-    double local_net_x = 0.0;
-    double local_net_y = 0.0;
     for (int i = gid; i < n_nodes; i += stride) {
         double wx = wlc_x[i], wy = wlc_y[i];
         double bx = bend_x[i], by = bend_y[i];
         double cx = contact_nx[i], cy = contact_ny[i];
         local_node_force = fmax(local_node_force, hypot(wx + bx + cx, wy + by + cy));
-        local_wlc_sq += wx * wx + wy * wy;
-        local_bend_sq += bx * bx + by * by;
-        local_contact_sq += cx * cx + cy * cy;
-        local_net_x += wx + bx + cx;
-        local_net_y += wy + by + cy;
     }
     for (int i = gid; i < n_platelets; i += stride) {
         local_platelet_force = fmax(local_platelet_force, hypot(contact_px[i], contact_py[i]));
-        local_contact_sq += contact_px[i] * contact_px[i] + contact_py[i] * contact_py[i];
-        local_net_x += contact_px[i];
-        local_net_y += contact_py[i];
     }
     const int pitch = 8;
     double b_node_force = block_max(local_node_force, red);
     double b_platelet_force = block_max(local_platelet_force, red);
-    double b_wlc = block_sum(local_wlc_sq, red);
-    double b_bend = block_sum(local_bend_sq, red);
-    double b_contact = block_sum(local_contact_sq, red);
-    double b_net_x = block_sum(local_net_x, red);
-    double b_net_y = block_sum(local_net_y, red);
-    double b_strain = block_max(local_strain, red);
-    double b_attached = block_sum((double)local_attached, red);
     if (tid == 0) {
         int slot = blockIdx.x;
         partials[slot] = b_node_force;
         partials[pitch + slot] = b_platelet_force;
-        partials[2 * pitch + slot] = b_wlc;
-        partials[3 * pitch + slot] = b_bend;
-        partials[4 * pitch + slot] = b_contact;
-        partials[5 * pitch + slot] = b_net_x;
-        partials[6 * pitch + slot] = b_net_y;
-        partials[7 * pitch + slot] = b_strain;
-        partials[8 * pitch + slot] = b_attached;
     }
     grid_sync(barrier_count, barrier_sense);
     int n_objects = n_nodes + n_platelets;
     double max_node_force = 0.0;
     double max_platelet_force = 0.0;
-    double wlc_now = 0.0;
-    double bend_now = 0.0;
-    double contact_now = 0.0;
-    double max_strain = 0.0;
-    double net_x = 0.0;
-    double net_y = 0.0;
-    int attached_now = 0;
     if (leader) {
         max_node_force = partials[0];
         max_platelet_force = partials[pitch];
-        double wlc_sq = 0.0, bend_sq = 0.0, contact_sq = 0.0, attached_sum = 0.0;
-        max_strain = partials[7 * pitch];
         for (int b = 0; b < gridDim.x; ++b) {
             max_node_force = fmax(max_node_force, partials[b]);
             max_platelet_force = fmax(max_platelet_force, partials[pitch + b]);
-            wlc_sq += partials[2 * pitch + b];
-            bend_sq += partials[3 * pitch + b];
-            contact_sq += partials[4 * pitch + b];
-            net_x += partials[5 * pitch + b];
-            net_y += partials[6 * pitch + b];
-            max_strain = fmax(max_strain, partials[7 * pitch + b]);
-            attached_sum += partials[8 * pitch + b];
         }
-        wlc_now = n_nodes > 0 ? sqrt(wlc_sq / (double)n_nodes) : 0.0;
-        bend_now = n_nodes > 0 ? sqrt(bend_sq / (double)n_nodes) : 0.0;
-        contact_now = n_objects > 0 ? sqrt(contact_sq / (double)n_objects) : 0.0;
-        attached_now = (int)attached_sum;
         if (!failed) {
             double maximum_speed = fmax(max_node_force / node_drag, max_platelet_force / platelet_drag);
             double internal_dt = remaining_in;
@@ -668,20 +611,7 @@ extern "C" __global__ void integrate_chunk(
         result[0] = failed ? 0.0 : 1.0;
         result[1] = (double)failed;
         result[2] = failed ? remaining_in : fmax(0.0, remaining_in - dt);
-        result[3] = failed ? 0.0 : max_node_move;
-        result[4] = failed ? 0.0 : max_platelet_move;
-        result[5] = wlc_now;
-        result[6] = bend_now;
-        result[7] = contact_now;
-        result[8] = max_strain;
-        result[9] = max_node_force;
-        result[10] = max_platelet_force;
-        result[11] = net_x;
-        result[12] = net_y;
-        result[13] = (double)attached_now;
-        result[14] = (double)overlaps_now;
-        result[15] = min_now;
-        result[16] = scratch[1];
+        result[3] = scratch[1];  // Requested displacement on a safety stop.
     }
 }
 

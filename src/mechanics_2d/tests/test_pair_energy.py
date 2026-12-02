@@ -23,15 +23,14 @@ def force_from_step(cfg, distance):
         incident_backbone=[[]], original_adjacency=[[]], filopodia=[[], []],
     )
     before = state.platelets_um.copy()
-    diag = integrate_interval(state, cfg, np.random.default_rng(42), cfg.dt_s)
-    assert diag.internal_substeps == 1
+    integrate_interval(state, cfg, np.random.default_rng(42), cfg.dt_s)
     return (state.platelets_um - before) * cfg.effective_platelet_drag_nN_s_per_um / cfg.dt_s
 
 
 class PairEnergyTests(unittest.TestCase):
     def check_force(self, backend):
         cfg = PlanarClotConfig(mechanics_backend=backend, brownian_motion=False,
-                              remove_global_translation=False)
+                              remove_global_translation=False, max_internal_substeps=1)
         self.assertEqual(cfg.resolved_platelet_pair_energy_nN_um, 16.)
         zero = 1.81208799269745
         self.assertAlmostEqual(cfg.platelet_pair_zero_um, zero, places=14)
@@ -48,6 +47,15 @@ class PairEnergyTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("TEST_CUDA") == "1", "requires NVIDIA GPU and NVRTC")
     def test_cuda(self):
         self.check_force("cuda")
+
+    @unittest.skipUnless(os.environ.get("TEST_CUDA") == "1", "requires NVIDIA GPU and NVRTC")
+    def test_gpu_stops_on_excess_displacement_and_singular_contact(self):
+        cfg = PlanarClotConfig(mechanics_backend="cuda", brownian_motion=False,
+                              remove_global_translation=False, adaptive_substeps=False)
+        with self.assertRaisesRegex(RuntimeError, "Safety stop: a substep requested"):
+            force_from_step(cfg, .8)
+        with self.assertRaisesRegex(RuntimeError, "singular"):
+            force_from_step(cfg, 0.)
 
     def test_traction_is_not_adhesion(self):
         cfg = PlanarClotConfig(filopodia_f0_nN=0.)

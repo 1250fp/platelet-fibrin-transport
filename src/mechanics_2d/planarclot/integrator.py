@@ -6,14 +6,11 @@ import math
 import numpy as np
 
 from .bending import bending_force_field
-from .cohesion import add_new_cohesion_links, cohesion_degrees
+from .cohesion import add_new_cohesion_links
 from .config import PlanarClotConfig
 from .interactions import all_platelet_interactions
 from .state import (
-    ForceDiagnostics,
     SimulationState,
-    StepDiagnostics,
-    kbt_nN_um,
     max_vector_norm,
     mobility_and_diffusion,
 )
@@ -24,33 +21,16 @@ def calculate_forces(
     state: SimulationState,
     config: PlanarClotConfig,
     rng: np.random.Generator | None = None,
-) -> tuple[np.ndarray, np.ndarray, ForceDiagnostics]:
+) -> tuple[np.ndarray, np.ndarray]:
     """Total deterministic force on every node and platelet (nN).
 
     Node force = WLC stretch (backbone + cohesion) + bending + platelet contact
     and filopodia; platelet force = reactions + platelet--platelet exclusion.
     """
-    stretch, wlc_rms, max_strain = backbone_and_cohesion_forces(state, config)
-    bending, bending_rms = bending_force_field(state, config)
-    contact_nodes, contact_platelets, contact_rms, attached, overlaps, minimum = (
-        all_platelet_interactions(state, config, rng)
-    )
-    node_force = stretch + bending + contact_nodes
-    platelet_force = contact_platelets
-    total = np.sum(node_force, axis=0) + np.sum(platelet_force, axis=0)
-    return node_force, platelet_force, ForceDiagnostics(
-        wlc_rms_nN=wlc_rms,
-        bending_rms_nN=bending_rms,
-        contact_rms_nN=contact_rms,
-        filopodia_rms_nN=0.0,  # included in contact_rms; retained for stable schema
-        max_backbone_strain=max_strain,
-        max_total_node_force_nN=max_vector_norm(node_force),
-        max_total_platelet_force_nN=max_vector_norm(platelet_force),
-        net_internal_force_nN=float(np.linalg.norm(total)),
-        attached_filopodia=attached,
-        platelet_overlap_count=overlaps,
-        minimum_platelet_center_distance_um=minimum,
-    )
+    stretch = backbone_and_cohesion_forces(state, config)
+    bending = bending_force_field(state, config)
+    contact_nodes, contact_platelets = all_platelet_interactions(state, config, rng)
+    return stretch + bending + contact_nodes, contact_platelets
 
 
 def integrate_interval(
@@ -58,7 +38,7 @@ def integrate_interval(
     config: PlanarClotConfig,
     rng: np.random.Generator,
     interval_s: float,
-) -> StepDiagnostics:
+) -> None:
     """Integrate exactly one requested outer interval.
 
     Overdamped (Brownian) dynamics, explicit Euler--Maruyama per substep:
@@ -78,26 +58,20 @@ def integrate_interval(
         from .cuda_mechanics import integrate_interval_cuda
 
         return integrate_interval_cuda(state, config, rng, interval_s)
-    new_links = 0
     if state.step % config.cohesion_search_stride == 0:
-        new_links = add_new_cohesion_links(state, config)
+        add_new_cohesion_links(state, config)
     node_drag, platelet_drag, node_D, platelet_D = mobility_and_diffusion(config)
     remaining = float(interval_s)
     substeps = 0
-    maximum_node_move = 0.0
-    maximum_platelet_move = 0.0
-    maximum_node_force = 0.0
-    current = ForceDiagnostics()
     while remaining > max(1e-15, interval_s * 1e-12):
         if substeps >= config.max_internal_substeps:
             raise RuntimeError(
                 f"Adaptive integrator exceeded {config.max_internal_substeps} substeps "
                 f"during an outer interval of {interval_s:g} s. No displacement was clipped."
             )
-        node_force, platelet_force, current = calculate_forces(state, config, rng)
-        maximum_node_force = max(maximum_node_force, current.max_total_node_force_nN)
-        node_speed = current.max_total_node_force_nN / node_drag
-        platelet_speed = current.max_total_platelet_force_nN / platelet_drag
+        node_force, platelet_force = calculate_forces(state, config, rng)
+        node_speed = max_vector_norm(node_force) / node_drag
+        platelet_speed = max_vector_norm(platelet_force) / platelet_drag
         maximum_speed = max(node_speed, platelet_speed)
         internal_dt = remaining
         if (
@@ -138,21 +112,7 @@ def integrate_interval(
             )
         state.nodes_um += node_move
         state.platelets_um += platelet_move
-        maximum_node_move = max(maximum_node_move, node_max)
-        maximum_platelet_move = max(maximum_platelet_move, platelet_max)
         remaining = max(0.0, remaining - internal_dt)
         substeps += 1
     state.time_s += float(interval_s)
     state.step += 1
-    degree = cohesion_degrees(state)
-    return StepDiagnostics(
-        **current.__dict__,
-        new_cohesion_links=new_links,
-        total_cohesion_links=len(state.cohesion_pairs),
-        maximum_cohesion_degree=int(np.max(degree)) if len(degree) else 0,
-        max_node_displacement_um=maximum_node_move,
-        max_platelet_displacement_um=maximum_platelet_move,
-        internal_substeps=substeps,
-        node_diffusion_um2_s=node_D,
-        platelet_diffusion_um2_s=platelet_D,
-    )

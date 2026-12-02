@@ -6,7 +6,7 @@ import numpy as np
 
 from .config import PlanarClotConfig
 from .spatial import NeighborIndex
-from .state import SimulationState, rms_vectors
+from .state import SimulationState
 from .wlc import local_node_stiffness_nN
 
 
@@ -53,34 +53,23 @@ def _platelet_pair_scalar_nN(distance: float, config: PlanarClotConfig) -> float
 
 def platelet_platelet_contact_forces(
     state: SimulationState, config: PlanarClotConfig
-) -> tuple[np.ndarray, int, float]:
+) -> np.ndarray:
     """The active volume-exclusion branch omitted in the earlier 2-D port."""
     force = np.zeros_like(state.platelets_um)
     if len(state.platelets_um) < 2:
-        return force, 0, float("inf")
+        return force
     cutoff = 2.0 * config.platelet_radius_um
     pairs = sorted(NeighborIndex(state.platelets_um, cutoff).query_pairs(cutoff))
-    overlap_count = 0
-    minimum = float("inf")
     for a, b in pairs:
         delta = state.platelets_um[b] - state.platelets_um[a]
         distance = float(np.linalg.norm(delta))
-        minimum = min(minimum, distance)
         if distance <= 1e-9:
             raise RuntimeError("Two platelet centers coincide; contact force is singular")
-        if distance < cutoff:
-            overlap_count += 1
         scalar = _platelet_pair_scalar_nN(distance, config)
         vector_on_a = -scalar * delta / distance
         force[a] += vector_on_a
         force[b] -= vector_on_a
-    if not pairs:
-        # A separate nearest-neighbour calculation keeps the diagnostic meaningful.
-        delta = state.platelets_um[:, None, :] - state.platelets_um[None, :, :]
-        distances = np.linalg.norm(delta, axis=2)
-        distances[distances == 0.0] = np.inf
-        minimum = float(np.min(distances))
-    return force, overlap_count, minimum
+    return force
 
 
 def filopodial_force_nN(local_stiffness_nN: float, config: PlanarClotConfig) -> float:
@@ -125,8 +114,8 @@ def filopodia_forces_and_update(
     state: SimulationState,
     config: PlanarClotConfig,
     rng: np.random.Generator | None = None,
-) -> tuple[np.ndarray, np.ndarray, int]:
-    """Update filopodial attachments, then return their forces and the attached count.
+) -> tuple[np.ndarray, np.ndarray]:
+    """Update filopodial attachments, then return the forces on nodes and platelets.
 
     Arms attach to free fibrin nodes in the annulus [R_p + r_fibre,
     ``platelet_force_radius_um``] and release when the node leaves it. Each
@@ -136,7 +125,7 @@ def filopodia_forces_and_update(
     node_force = np.zeros_like(state.nodes_um)
     platelet_force = np.zeros_like(state.platelets_um)
     if not len(state.platelets_um) or not len(state.nodes_um):
-        return node_force, platelet_force, 0
+        return node_force, platelet_force
     inner = config.platelet_radius_um + config.fiber_radius_um
     outer = config.platelet_force_radius_um
     index = NeighborIndex(state.nodes_um, outer)
@@ -170,7 +159,6 @@ def filopodia_forces_and_update(
                     _claim_node(state, config, candidate, p_id, arm_id)
                     break
 
-    attached = 0
     for p_id, arms in enumerate(state.filopodia):
         center = state.platelets_um[p_id]
         attached_nodes = [node_id for node_id in arms if node_id is not None]
@@ -187,21 +175,19 @@ def filopodia_forces_and_update(
             vector = magnitude * delta / distance
             node_force[node_id] += vector
             platelet_force[p_id] -= vector
-            attached += 1
-    return node_force, platelet_force, attached
+    return node_force, platelet_force
 
 
 def all_platelet_interactions(
     state: SimulationState,
     config: PlanarClotConfig,
     rng: np.random.Generator | None = None,
-) -> tuple[np.ndarray, np.ndarray, float, int, int, float]:
+) -> tuple[np.ndarray, np.ndarray]:
     zone_nodes, zone_platelets = platelet_fibrin_contact_forces(state, config)
-    pair_platelets, overlaps, minimum = platelet_platelet_contact_forces(state, config)
-    arm_nodes, arm_platelets, attached = filopodia_forces_and_update(
+    pair_platelets = platelet_platelet_contact_forces(state, config)
+    arm_nodes, arm_platelets = filopodia_forces_and_update(
         state, config, rng
     )
     node_force = zone_nodes + arm_nodes
     platelet_force = zone_platelets + pair_platelets + arm_platelets
-    combined = np.vstack((node_force, platelet_force))
-    return node_force, platelet_force, rms_vectors(combined), attached, overlaps, minimum
+    return node_force, platelet_force

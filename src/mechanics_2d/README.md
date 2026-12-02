@@ -13,18 +13,6 @@ py -m planarclot --m 8 --rep 1 --f0 2.233
 
 The example is also the default. `--out PATH` is optional (default: `runs_corrected`). No config file, solver profile, or manually assigned seeds. Use the same command to resume or skip finished slabs. Use a fresh output directory for new code; the program refuses to mix incompatible or historical archives.
 
-### Production or diagnostic?
-
-The usual command runs **production**: it skips the unused Python per-step report. For **diagnostic** mode, add one flag:
-
-```powershell
-py -m planarclot --m 8 --rep 1 --f0 2.233 --diagnostics
-```
-
-Diagnostic mode builds the full report after every accepted outer step. At each saved frame after the initial one, it prints the maximum cohesive degree, largest node/platelet displacement in a substep, and total internal substeps **since the previous frame**. Its default output folder is `runs_diagnostic`; the console summary is not an extra trajectory field. In Python, direct calls to `integrate_interval_cuda` still return the full `StepDiagnostics` object by default.
-
-Both modes use the same force laws, drag, GPU kernels, adaptive substeps, stopping rules, saved frames and NPZ fields. The cohesive-degree limit used to accept links remains enforced in production. Switching the flag does not replay a completed slab or old checkpoint intervals; use a separate folder for a fresh comparison. Finish checkpoints made by the previous branch with their original version.
-
 Every stack runs for **30 minutes of model time** (68 saved frames per slab). There is no duration setting on the command line.
 
 | Slabs (m) | Thickness | Platelets per slab | Replicas | Traction (nN) |

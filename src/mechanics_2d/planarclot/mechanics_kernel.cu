@@ -629,23 +629,55 @@ __device__ bool shares_fiber(
     return false;
 }
 
+// Map unbounded physical cells to a fixed square table. Distant cells can share
+// a bucket, but final distances are always computed in the original coordinates.
+__device__ unsigned int cohesion_cell(double x, double inv_width) {
+    return (unsigned int)__double2ll_rd(x * inv_width);
+}
+
+__device__ unsigned int cohesion_bucket(unsigned int x, unsigned int y, int side) {
+    unsigned int mask = (unsigned int)side - 1u;
+    return (y & mask) * (unsigned int)side + (x & mask);
+}
+
+extern "C" __global__ void bin_cohesion_nodes(
+    const double *node_x, const double *node_y, int n_nodes, double inv_width,
+    int side, int *heads, int *next
+) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n_nodes) return;
+    unsigned int bucket = cohesion_bucket(cohesion_cell(node_x[i], inv_width),
+                                          cohesion_cell(node_y[i], inv_width), side);
+    next[i] = atomicExch(heads + bucket, i + 1);  // one-based indices; zero ends a list
+}
+
 extern "C" __global__ void gather_cohesion_pairs(
     const double *node_x, const double *node_y,
-    int n_nodes, double radius2, int capacity,
+    int n_nodes, double radius2, double inv_width, int side,
+    const int *heads, const int *next, int capacity,
     int *out_a, int *out_b, int *out_count
 ) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n_nodes) return;
     double xi = node_x[i];
     double yi = node_y[i];
-    for (int j = i + 1; j < n_nodes; ++j) {
-        double dx = node_x[j] - xi;
-        double dy = node_y[j] - yi;
-        if (dx * dx + dy * dy > radius2) continue;
-        int place = atomicAdd(out_count, 1);
-        if (place < capacity) {
-            out_a[place] = i;
-            out_b[place] = j;
+    unsigned int cx = cohesion_cell(xi, inv_width), cy = cohesion_cell(yi, inv_width);
+    // side >= 4, so the nine buckets are distinct even across table boundaries.
+    for (int v = -1; v <= 1; ++v) {
+        for (int u = -1; u <= 1; ++u) {
+            unsigned int bucket = cohesion_bucket(cx + u, cy + v, side);
+            for (int link = heads[bucket]; link != 0; link = next[link - 1]) {
+                int j = link - 1;
+                if (j <= i) continue;
+                double dx = node_x[j] - xi;
+                double dy = node_y[j] - yi;
+                if (dx * dx + dy * dy > radius2) continue;
+                int place = atomicAdd(out_count, 1);
+                if (place < capacity) {
+                    out_a[place] = i;
+                    out_b[place] = j;
+                }
+            }
         }
     }
 }

@@ -1,7 +1,7 @@
 """GPU integrator for one planar clot layer.
 
 The kernel keeps adaptive substeps and cohesion search on the device. Accepted
-links follow the Python valence rules and are uploaded at each outer step. Thermal noise is a
+links follow the Python valence rules and stay on the GPU between additions. Thermal noise is a
 deterministic Philox stream seeded by ``config.seed``; it is not the NumPy
 sequence stored in checkpoints. The Philox substep counter is saved as
 ``cuda_noise_substep`` when a checkpoint is written.
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ctypes
 import importlib.metadata as metadata
+import math
 import os
 from pathlib import Path
 
@@ -123,6 +124,7 @@ class CudaRuntime:
             ),
             "update_filopodia",
         )
+        self.cohesion_bin = self._function(b"bin_cohesion_nodes")
         self.cohesion_gather = self._function(b"gather_cohesion_pairs")
         self.cohesion_clear_bits = self._function(b"clear_pair_bits")
         self.cohesion_set_bits = self._function(b"set_pair_bits")
@@ -201,6 +203,8 @@ class CudaRuntime:
         driver.cuMemAlloc_v2.restype = ctypes.c_int
         driver.cuMemFree_v2.argtypes = [ctypes.c_uint64]
         driver.cuMemFree_v2.restype = ctypes.c_int
+        driver.cuMemsetD32_v2.argtypes = [ctypes.c_uint64, ctypes.c_uint, ctypes.c_size_t]
+        driver.cuMemsetD32_v2.restype = ctypes.c_int
         driver.cuMemcpyHtoD_v2.argtypes = [ctypes.c_uint64, ctypes.c_void_p, ctypes.c_size_t]
         driver.cuMemcpyHtoD_v2.restype = ctypes.c_int
         driver.cuMemcpyDtoH_v2.argtypes = [ctypes.c_void_p, ctypes.c_uint64, ctypes.c_size_t]
@@ -325,6 +329,9 @@ class CudaRuntime:
             ),
             "cuMemcpyHtoD",
         )
+
+    def zero_ints(self, pointer: int, count: int) -> None:
+        _check_driver(self.driver, self.driver.cuMemsetD32_v2(pointer, 0, count), "cuMemsetD32")
 
     def download(self, array: np.ndarray, pointer: int) -> None:
         host = np.ascontiguousarray(array)
@@ -507,6 +514,10 @@ class CudaSession:
         self.fiber_counts = self._i(n)
         self.pair_bit_words = (n * n + 31) // 32 if n else 1
         self.pair_bits = self._i(self.pair_bit_words)
+        # Wrapped lookup table, not a physical boundary. About four buckets per node.
+        self._cell_side = 1 << max(2, ((4 * n - 1).bit_length() + 1) // 2)
+        self._cell_heads = self._i(self._cell_side ** 2)
+        self._cell_next = self._i(n)
         self.error_flag = self._i(1)
         self.barrier = self._i(3)
         self.partials = self._d(128)
@@ -586,14 +597,21 @@ class CudaSession:
 
     def _upload_cohesion(self, state: SimulationState) -> None:
         count = len(state.cohesion_pairs)
-        self.cohesion_pairs.ensure(max(count, 1) * 2 * 4)
-        self.cohesion_l0.ensure(max(count, 1) * 8)
-        if count:
-            pairs = np.asarray(state.cohesion_pairs, dtype=np.int32).reshape((-1, 2))
-            self.runtime.upload(self.cohesion_pairs.pointer, pairs.reshape(-1))
-            self.runtime.upload(
-                self.cohesion_l0.pointer, np.asarray(state.cohesion_L0_um, dtype=np.float64)
-            )
+        if count == self.cohesion_count:
+            return  # Both lists are append-only for the lifetime of this slab session.
+        first = max(0, self.cohesion_count) if count > self.cohesion_count else 0
+        # A pair of int32 indices and a float64 rest length each occupy eight bytes.
+        capacity = min(self.cohesion_pairs.nbytes, self.cohesion_l0.nbytes) // 8
+        if count > capacity:
+            size = 8 * max(count, 2 * capacity)
+            self.cohesion_pairs.ensure(size)
+            self.cohesion_l0.ensure(size)
+            first = 0  # Reallocation discards the old buffers; restore the prefix too.
+        if first < count:
+            self.runtime.upload(self.cohesion_pairs.pointer + 8 * first,
+                                _pairs(state.cohesion_pairs[first:], 2))
+            self.runtime.upload(self.cohesion_l0.pointer + 8 * first,
+                                np.asarray(state.cohesion_L0_um[first:], dtype=np.float64))
         self.cohesion_count = count
 
     def add_cohesion_links(self, state: SimulationState, config: PlanarClotConfig) -> int:
@@ -603,8 +621,9 @@ class CudaSession:
         radius = float(config.cohesion_distance_um)
         if radius <= 0.0:
             return 0
+        inv_width = self._index_cohesion_nodes(radius)
         capacity = max(self.n_nodes * 64, 1024)
-        found = self._gather_cohesion_count(radius * radius, capacity)
+        found = self._gather_cohesion_count(radius * radius, inv_width, capacity)
         if found == 0:
             return 0
         feasible = self._count_feasible_candidates(state, config, found)
@@ -627,14 +646,27 @@ class CudaSession:
         buffer.ensure(max(int(nbytes), 4))
         return buffer
 
-    def _gather_cohesion_count(self, radius2: float, capacity: int) -> int | None:
+    def _index_cohesion_nodes(self, radius: float) -> float:
+        # Power-of-two cell width strictly exceeds the cutoff; scaling is exact.
+        inv_width = math.ldexp(1.0, -math.frexp(radius)[1])
+        self.runtime.zero_ints(self._cell_heads.pointer, self._cell_side ** 2)
+        self.runtime.launch_grid(self.runtime.cohesion_bin, self.n_nodes, [
+            ctypes.c_uint64(self.node_x.pointer), ctypes.c_uint64(self.node_y.pointer),
+            ctypes.c_int(self.n_nodes), ctypes.c_double(inv_width), ctypes.c_int(self._cell_side),
+            ctypes.c_uint64(self._cell_heads.pointer), ctypes.c_uint64(self._cell_next.pointer),
+        ])
+        return inv_width
+
+    def _gather_cohesion_count(self, radius2: float, inv_width: float, capacity: int) -> int:
         out_a = self._ensure_buffer("_coh_out_a", capacity * 4, True)
         out_b = self._ensure_buffer("_coh_out_b", capacity * 4, True)
         out_count = self._ensure_buffer("_coh_count", 4, True)
-        self.runtime.upload(out_count.pointer, np.zeros(1, dtype=np.int32))
+        self.runtime.zero_ints(out_count.pointer, 1)
         self.runtime.launch_grid(self.runtime.cohesion_gather, self.n_nodes, [
             ctypes.c_uint64(self.node_x.pointer), ctypes.c_uint64(self.node_y.pointer),
-            ctypes.c_int(self.n_nodes), ctypes.c_double(radius2), ctypes.c_int(capacity),
+            ctypes.c_int(self.n_nodes), ctypes.c_double(radius2), ctypes.c_double(inv_width),
+            ctypes.c_int(self._cell_side), ctypes.c_uint64(self._cell_heads.pointer),
+            ctypes.c_uint64(self._cell_next.pointer), ctypes.c_int(capacity),
             ctypes.c_uint64(out_a.pointer), ctypes.c_uint64(out_b.pointer),
             ctypes.c_uint64(out_count.pointer),
         ])
@@ -642,7 +674,7 @@ class CudaSession:
         self.runtime.download(count, out_count.pointer)
         found = int(count[0])
         if found > capacity:
-            return self._gather_cohesion_count(radius2, found)
+            return self._gather_cohesion_count(radius2, inv_width, found)
         return found
 
     def _download_cohesion_candidates(self, found: int) -> tuple[np.ndarray, np.ndarray]:

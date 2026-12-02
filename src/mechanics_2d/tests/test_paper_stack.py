@@ -48,10 +48,10 @@ class PaperStackTests(unittest.TestCase):
         c.duration_s = .004
         c.output_interval_s = .001
         integration = runner.integrate_interval_cuda
-        def stop_after_checkpoint(state, *args):
+        def stop_after_checkpoint(state, *args, **kwargs):
             if state.step == 2:
                 raise RuntimeError("test interruption")
-            return integration(state, *args)
+            return integration(state, *args, **kwargs)
         with TemporaryDirectory() as tmp, patch.object(runner, "CHECKPOINT_SECONDS", .002):
             direct, resumed = (Path(tmp) / name for name in ("direct.npz", "resumed.npz"))
             args = (8, 1, 1, runner.provenance())

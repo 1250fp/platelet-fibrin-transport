@@ -886,8 +886,10 @@ def integrate_interval_cuda(
     config: PlanarClotConfig,
     rng: np.random.Generator,
     interval_s: float,
-) -> StepDiagnostics:
-    """Integrate one outer interval on the GPU. ``rng`` is unused by this backend."""
+    *,
+    diagnostics: bool = True,
+) -> StepDiagnostics | None:
+    """Advance one interval; direct callers get the historical report unless opted out."""
     del rng
 
     session = _session(state, config)
@@ -895,7 +897,6 @@ def integrate_interval_cuda(
     if state.step % config.cohesion_search_stride == 0:
         new_links = session.add_cohesion_links(state, config)
     session._upload_cohesion(state)
-    node_drag, platelet_drag, node_d, platelet_d = mobility_and_diffusion(config)
     remaining = float(interval_s)
     epsilon = max(1e-15, interval_s * 1e-12)
     substeps = 0
@@ -944,6 +945,12 @@ def integrate_interval_cuda(
                 raise CudaMechanicsError("CUDA integrator made no progress on a remaining interval")
     finally:
         session.download(state)
+    state.time_s += float(interval_s)
+    state.step += 1
+    # All safety checks, adaptive stepping and cohesion acceptance run in both modes.
+    if not diagnostics:
+        return None
+    _, _, node_d, platelet_d = mobility_and_diffusion(config)
     if last is None or substeps == 0:
         current = ForceDiagnostics()
     else:
@@ -963,8 +970,6 @@ def integrate_interval_cuda(
                 float("inf") if minimum >= 1e299 else minimum
             ),
         )
-    state.time_s += float(interval_s)
-    state.step += 1
     degree = cohesion_degrees(state)
     return StepDiagnostics(
         **current.__dict__,

@@ -47,7 +47,7 @@
 \begin{minipage}{0.88\textwidth}
 \small
 \noindent
-What survives when a three-dimensional (3D) clot is represented by independent planar slabs? We used eight-slab projections of three simulated 3D clots as an intermediate comparison. At 30~min, the projected area of material tracked in these clots had decreased by $19.7\pm1.9$\%, compared with $56.4\pm2.9$\% in six independent stacks at the reference traction (mean $\pm$ between-clot SD). The independent slabs started with about half as much projected fibrin backbone per slab. We then released tracers of diameter $0.5~\mu\mathrm m$ in frozen snapshots. From identical starts in the first 3D frame, projection nearly doubled the restricted mean escape time (133 versus 70~s; observation window 1,200~s). Native escape times stayed close to those in the matched empty hulls. From the first frame to 30~min, the mean solid-to-empty escape-time ratio fell from 1.95 to 1.56 in the projections and from 1.62 to 1.33 in the independent stacks. The two slab representations thus shared a decline in relative delay, but neither reproduced its magnitude in native 3D.
+What survives when a three-dimensional (3D) clot is represented by independent planar slabs? We used eight-slab projections of three simulated 3D clots as an intermediate comparison. After 30~min of model evolution, the projected area of material tracked in these clots had decreased by $20.2\pm1.6$\%, compared with $56.8\pm2.9$\% in six independent stacks at the reference traction (mean $\pm$ between-clot SD). The independent slabs started with about half as much projected fibrin backbone per slab. For transport we froze these networks and released tracers of diameter $0.5~\mu\mathrm m$. From identical starts in the first frame, projection increased the restricted mean time inside through 1,200~s ($\mathrm{RMST}_{1200}$) from 130 to 220~s. The projected-to-empty $\mathrm{RMST}_{1200}$ ratio was 1.77 in the first frame and 1.47 in the 30-min snapshot; the corresponding ratios for independent stacks were 1.62 and 1.33. The native 3D ratio was 1.05 at each of the three ages, to two decimal places.
 \end{minipage}
 \end{center}
 \vspace{1em}
@@ -57,9 +57,16 @@ What survives when a three-dimensional (3D) clot is represented by independent p
 \section{Introduction}
 Platelets pull on the fibrin network through filopodia. The resulting rearrangement can be measured as a change in the projected area of a clot \cite{Michael2023,Prakhya2022}. In a three-dimensional network, fibrin and platelets can also move out of the observation plane. A planar model keeps the traction and fiber mechanics within each slab but omits that axial motion and mechanical coupling between slabs.
 
-We compare three representations: a native 3D clot, eight projections taken from that clot, and a stack of eight slabs generated and evolved independently in the plane. The projected stack serves two purposes (Figs.~\ref{fig:virtual-sectioning-method} and~\ref{fig:representation-bridge}). Comparing a native clot with its own projection changes how depth is represented while holding the mechanical history fixed. Comparing projected and independent stacks asks whether independently generated networks reproduce measurements made on sections of 3D clots. This second comparison is between groups: neither their fibrin architectures nor their mechanical trajectories are matched.
+We compare three representations: a native 3D clot, eight projections taken from that clot, and a stack of eight slabs generated and evolved independently in the plane (Fig.~\ref{fig:study-map}). Comparing a native clot with its own projection changes how depth is represented while holding the mechanical history fixed. Comparing projected and independent stacks asks whether independently generated networks reproduce measurements made on sections of 3D clots. This second comparison is between groups: neither their fibrin architectures nor their mechanical trajectories are matched.
 
-We first measure how contraction changes with traction and slab count in the planar model, then compare its projected area loss with that of material tracked in the 3D clots. For transport, we distinguish where a tracer fits from how long it takes to escape once released. A projected fiber retains its in-plane position but not its depth within a slab. By testing the same tracer and referencing each network to its own empty envelope, we can ask whether the independent stacks behave more like native clots or their projections.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/clot_concept_map.pdf}
+\caption{Study design. The eight-slab projection links two comparisons. Native clots and their own projections (A--B) share a mechanical history, hull, and tracer starting positions. Projected and independently generated stacks (B--C) are compared at the same mechanical age and slab thickness, without pairing individual clots.}
+\label{fig:study-map}
+\end{figure*}
+
+We first compare the projected area lost by independent planar stacks with that lost by material tracked in the 3D clots. We then examine how contraction varies with platelet traction and slab count within the planar model. For transport, we distinguish where a tracer fits from how long it takes to escape once released. A projected fiber retains its in-plane position but not its depth within a slab. By testing the same tracer and referencing each network to its own empty envelope, we can ask whether the independent stacks behave more like native clots or their projections.
 
 \section{Numerical Methodology}
 
@@ -69,6 +76,8 @@ The mechanical construction starts from a reference sphere of radius $R=24~\mu\m
 k_m=\frac{L_{\mathrm{ref}}}{m},\qquad m\in\{4,8,16\}.
 \label{eq:slab-thickness}
 \end{equation}
+At this fixed clot thickness, $m=16$ gives $2~\mu\mathrm m$ sections, about one platelet diameter thick. We chose $m=8$ and $m=4$ to test sensitivity to successively thicker sections ($4$ and $8~\mu\mathrm m$, respectively). We used $m=8$ as the transport reference for its intermediate section thickness and larger sample of simulated clots. At the same platelet traction ($f_0=2.233~\mathrm{nN}$), we had six independently generated clots with eight slabs each, compared with three clots each for $m=4$ and $m=16$. Appendix~\ref{app:slab-density} compares their initial platelet counts and fibrin lengths with those of native 3D clots.
+
 Each slab is represented mechanically by an independently generated planar network in a disk of radius $R$, within a $48\times48~\mu\mathrm m$ coordinate window. Its assigned axial coordinate is $z_s=[s-(m+1)/2]k_m$, for $s=1,\ldots,m$. Nodes and platelet centers move only in the plane, and forces do not couple different slabs. Thus, varying $m$ changes the planar population and the layered representation of a fixed reference volume, rather than increasing its prescribed thickness.
 
 The junction-density inputs are obtained from the degree counts in sample 1 of the source model's input network \cite{MichaelCodeOcean2023}. For degrees $d=3,\ldots,7$, the respective counts are $n_d^{\mathrm{ref}}=(416,289,102,95,80)$, and $\rho_d=n_d^{\mathrm{ref}}/V_{\mathrm{ref}}$. Junctions are treated as points, giving the per-slab target
@@ -102,7 +111,7 @@ where $\boldsymbol\xi_i\sim\mathcal N(\mathbf 0,\mathbf I_2)$ is independently s
 \qquad
 \zeta_p=85.2\;\mathrm{nN\,s\,\mu m^{-1}},
 \end{equation}
-for fibrin nodes and platelets, respectively, with $D_n=k_BT/\zeta_n$ and $D_p=k_BT/\zeta_p$. These are effective model drags: the numerical coefficients are retained from the source implementation \cite{MichaelCodeOcean2023}, but are interpreted in $\mathrm{nN\,s/\mu m}$. They are approximately $10^6$ times the Stokes estimates obtained from the viscosity and radii reported by Michael et al.~\cite{Michael2023} after conversion to these units. Their effective interpretation has not been calibrated to contraction kinetics in the present planar model; mechanical time is therefore a model time, not a validated mapping to biological contraction time.
+for fibrin nodes and platelets, respectively, with $D_n=k_BT/\zeta_n$ and $D_p=k_BT/\zeta_p$. These are effective model drags: the numerical coefficients are retained from the source implementation \cite{MichaelCodeOcean2023}, but are interpreted in $\mathrm{nN\,s/\mu m}$. They are approximately $10^6$ times the Stokes estimates obtained from the viscosity and radii reported by Michael et al.~\cite{Michael2023} after conversion to these units. We therefore report snapshot ages in mechanical model time. The planar model's clock has not been calibrated against experimental contraction kinetics.
 
 The nodal force contains backbone and cohesive WLC forces, rest-angle bending, platelet--fibrin contact, and filopodial traction. The platelet force contains platelet--platelet interaction and the equal-and-opposite reactions to platelet--fibrin contact and filopodial traction. All generated nodes are free. After each internal update, the arithmetic mean displacement over the nodes and platelet centers in that slab is subtracted from every displacement to suppress whole-slab translation. The Gaussian increments in Eq.~\eqref{eq:overdamped} are independent before this common-translation subtraction.
 
@@ -121,8 +130,8 @@ Figure~\ref{fig1} illustrates the evolution of one slab from the independent-sla
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\linewidth]{figures/figure1_m8_30min.pdf}
-    \caption{Evolution of slab 1 from an $m=8$ clot (replica 1, seed 5100, $f_0=2.233\,\mathrm{nN}$) at (a) 0, (b) 10, (c) 20, and (d) 30 min. Disks denote platelets; lines denote fibrin backbone and active cohesive links. All panels share the same spatial limits and scale.}
+    \includegraphics[width=\linewidth]{figures/figure1_m8_30min_regen.pdf}
+    \caption{Evolution of slab 1 from an $m=8$ clot (replica 1, seed 5100, $f_0=2.233\,\mathrm{nN}$) at (a) 0, (b) 10, (c) 20, and (d) 30 min of model evolution. Disks denote platelets; lines denote fibrin backbone and active cohesive links. All panels share the same spatial limits and scale.}
     \label{fig1}
 \end{figure}
 
@@ -243,7 +252,7 @@ F_{\mathrm{fil}}(k_j)
 The numerical coefficient convention for $k_j$ in nN is $a=61$ nN, $b=3.58$, and $c=132$ nN. In particular, $f_0=0$ removes only the baseline term: the stiffness-dependent traction remains. It is not an inactive-platelet or noncontractile control.
 
 \subsection{Platelet--Platelet Interaction}
-Platelet pairs interact through the derivative of a truncated 12--6 Lennard--Jones potential. The core diameter, length scale, and cutoff are
+In both models, platelet pairs interact through the truncated radial force of Michael et al.~\cite{Michael2023}. The core diameter, length scale, and cutoff are
 \begin{equation}
 d_c=2f_r r_p,\qquad
 \sigma=\frac{d_c}{2^{1/6}},\qquad
@@ -253,10 +262,10 @@ For the separation vector $\mathbf r_{ab}=\mathbf p_b-\mathbf p_a$, $r=\|\mathbf
 \begin{equation}
 f_{PP}(r)=
 \begin{cases}
-\displaystyle\frac{24\epsilon}{r}
-\left[2\left(\frac{\sigma}{r}\right)^{12}
--\left(\frac{\sigma}{r}\right)^6\right],&r\le r_c,\\[3mm]
-0,&r>r_c.
+\displaystyle\frac{12\epsilon}{r}
+\left[\left(\frac{\sigma}{r}\right)^{12}
+-\left(\frac{\sigma}{r}\right)^6\right],&0<r<r_c,\\[3mm]
+0,&r\ge r_c.
 \end{cases}
 \label{eq:platelet-platelet-scalar}
 \end{equation}
@@ -267,7 +276,7 @@ The reciprocal pair forces are
 \mathbf F_b^{PP}=-\mathbf F_a^{PP},
 \label{eq:platelet-platelet}
 \end{equation}
-with $\epsilon=4\;\mathrm{nN\,\mu m}$. The force is repulsive for $r<d_c$, zero at $r=d_c$, and attractive for $d_c<r<r_c$. The interaction is set to zero beyond $r_c$ and retains its unshifted value immediately inside the cutoff.
+with $\epsilon=16\;\mathrm{nN\,\mu m}$. The force changes from repulsion to attraction at $\sigma=1.812~\mu\mathrm m$, not at the core diameter $d_c=2.034~\mu\mathrm m$. It is attractive for $\sigma<r<r_c$ and vanishes at and beyond $r_c=2.26~\mu\mathrm m$.
 
 \subsection{Permanent Fiber--Fiber Cohesion}
 New cohesive links are searched every ten outer mechanical intervals between distinct-fiber nodes separated by no more than $r_{\mathrm{coh}}=0.10\;\mu\mathrm{m}$. Existing backbone pairs, duplicate pairs, and node pairs sharing a fiber identity are excluded. At most four new cohesive links may be assigned to a node in one search and at most four cohesive neighbors are permitted per node; backbone neighbors are not counted toward this cohesive valence.
@@ -290,21 +299,21 @@ The independent-slab mechanics cohort uses $m=4$, 8, and 16 at $f_0=2.233$ nN, w
 \end{equation}
 with $b_4=5000$, $b_8=5100$, and $b_{16}=5200$. At a fixed $m$, the geometry and arm-count generator uses the same seed for every force setting, allowing matched initial configurations. Separate random streams generate geometry and arm counts. This design varies force at one slab count; it is not a full factorial comparison of force and slab count.
 
-Mechanical force evaluation and adaptive integration use the CUDA backend, with double-precision positions and forces. Independent Gaussian thermal increments are generated with a counter-based Philox stream and a Box--Muller transformation, indexed by seed, internal substep, object, and object type. The analytic-tangent, rest-angle-energy, and derivative-of-Lennard--Jones branches described above are selected by the \texttt{paper\_consistent} equation profile; the mobility setting is \texttt{effective\_network}. A matched seed does not imply identical Brownian histories at equal physical times when different force settings require different adaptive substep sequences.
+Mechanical force evaluation and adaptive integration use the CUDA backend, with double-precision positions and forces. Independent Gaussian thermal increments are generated with a counter-based Philox stream and a Box--Muller transformation, indexed by seed, internal substep, object, and object type. The planar solver uses the analytic WLC tangent, rest-angle bending energy, the platelet-pair law in Eq.~\eqref{eq:platelet-platelet-scalar}, and the effective network drags specified above. A matched seed does not imply identical Brownian histories at equal model times when different force settings require different adaptive substep sequences.
 
-The mechanical protocol specifies a horizon of 1800 s and permits checkpointed stopping at 600 s. The analyzed $m=4$ trajectories reach 600 s, whereas the $m=8$ and 16 trajectories reach 1800 s. Consequently, the three-way slab-count comparison uses the common 600 s horizon; no 1800 s values are assigned to $m=4$. Snapshot times are $0,30,60,\ldots,1800$ s, supplemented by 1, 2, 5, 10, 15, 20, and 45 s. These are output times, not integration steps. Each per-slab archive stores all node and platelet coordinates in double precision, backbone pairs and reference lengths, bending triplets and rest angles, fiber identities, fixed-node flags, arm counts and attachments, and the cumulative cohesive-link list with reference lengths and birth times. Only the populated prefix identified by the saved frame count is analyzed, giving 28 frames per $m=4$ slab and 68 per $m=8$ or 16 slab. The current coordinates, simulation time, step index, and CUDA noise counter provide the restart state. Configuration metadata, seeds, and source hashes accompany each archive, so a restart preserves the existing network and cohesive links rather than regenerating their evolved configuration.
+All independent slabs evolved for 1800 s of model time, allowing comparisons at both 10 and 30 min for every slab count. Snapshot times are $0,30,60,\ldots,1800$ s, supplemented by 1, 2, 5, 10, 15, 20, and 45 s. These are output times, not integration steps. Each per-slab archive stores all node and platelet coordinates in double precision, backbone pairs and reference lengths, bending triplets and rest angles, fiber identities, fixed-node flags, arm counts and attachments, and the cumulative cohesive-link list with reference lengths and birth times. Each slab contributed 68 saved frames. The current coordinates, simulation time, step index, and CUDA noise counter provide the restart state. Configuration metadata, seeds, and source hashes accompany each archive, so a restart preserves the existing network and cohesive links rather than regenerating their evolved configuration.
 
 Figure~\ref{fig:mechanical-stack} shows the initial and final saved configurations of all eight slabs in the same replica used for Fig.~\ref{fig1}.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=\linewidth]{figures/figure2_m8_stack_initial_final.pdf}
-\caption{Eight independent mechanical slabs ($m=8$, replica 1, $f_0=2.233$ nN) at (a) 0 and (b) 30 min. Lines show fibrin backbone and active cohesive links; disks show platelets. The planes are displayed at their assigned depths, $4~\mu\mathrm m$ apart, with identical spatial scales and viewing angles in both panels.}
+\includegraphics[width=\linewidth]{figures/figure2_m8_stack_initial_final_regen.pdf}
+\caption{Eight independent mechanical slabs ($m=8$, replica 1, $f_0=2.233$ nN) at (a) 0 and (b) 30 min of model evolution. Lines show fibrin backbone and active cohesive links; disks show platelets. The planes are displayed at their assigned depths, $4~\mu\mathrm m$ apart, with identical spatial scales and viewing angles in both panels.}
 \label{fig:mechanical-stack}
 \end{figure}
 
 \subsection{Mechanical Parameterization and Internal Balance}
-Stretching follows Eqs.~\eqref{eq:wlcstrain}--\eqref{eq:wlcforce}. For every backbone or cohesive pair, the scalar WLC force is applied along the current pair direction with equal-and-opposite nodal contributions. The parameter values are $T=300$ K, $N=1100$, $P=1.07\times10^{-3}\,\mu\mathrm{m}$, $C=2.35$, and $\gamma_{\max}=2.0$. The bundle multiplier $N=1100$ follows the source implementation's value for a 100 nm fiber \cite{MichaelCodeOcean2023}; it is independent of slab count and junction degree. The platelet pair energy $\epsilon=4~\mathrm{nN\,\mu m}$ remains an input of the adapted contact law, rather than the $16~\mathrm{nN\,\mu m}$ coefficient in the original formulation \cite{Michael2023}.
+Stretching follows Eqs.~\eqref{eq:wlcstrain}--\eqref{eq:wlcforce}. For every backbone or cohesive pair, the scalar WLC force is applied along the current pair direction with equal-and-opposite nodal contributions. The parameter values are $T=300$ K, $N=1100$, $P=1.07\times10^{-3}\,\mu\mathrm{m}$, $C=2.35$, and $\gamma_{\max}=2.0$. The bundle multiplier $N=1100$ follows the source implementation's value for a 100 nm fiber \cite{MichaelCodeOcean2023}; it is independent of slab count and junction degree. The platelet-pair coefficient is held fixed across baseline filopodial tractions $f_0$.
 
 Table~\ref{tab:parameters} collects the parameter values. The mechanical inputs are prescribed, not fitted to contraction data. Their saved precision is retained in the configuration files; values in the text are rounded for readability. The planar force laws, effective drags, finite-caliper counting rule, and independent-slab construction are modeling choices and do not by themselves establish a calibrated three-dimensional mechanical reconstruction.
 
@@ -343,7 +352,7 @@ Cohesive search and valence & Every 10 outer steps; at most 4 new links and 4 co
 \specialrule{0.2pt}{1.5pt}{1.5pt}
 Platelet--fibrin force & $F_{PF}=4$ nN & Magnitude: \cite{Michael2023}; law adapted\\
 \specialrule{0.2pt}{1.5pt}{1.5pt}
-Platelet pair energy & $\epsilon=4~\mathrm{nN\,\mu m}$ & This study\\
+Platelet pair energy & $\epsilon=16~\mathrm{nN\,\mu m}$ & \cite{Michael2023}; see Eq.~\eqref{eq:platelet-platelet-scalar}\\
 \specialrule{0.2pt}{1.5pt}{1.5pt}
 Core fraction; filopodial reach & $f_r=0.9$; $r_{\max}=2.18~\mu\mathrm m$ & \cite{MichaelCodeOcean2023}\\
 \specialrule{0.2pt}{1.5pt}{1.5pt}
@@ -355,7 +364,7 @@ Filopodia per platelet & Log-space $\mu=1.85$, $\sigma=0.27$; rounded and clippe
 \specialrule{0.2pt}{1.5pt}{1.5pt}
 Mechanical integration; output & CUDA; outer step 1 ms; drift target $0.01~\mu\mathrm m$; 30 s output plus early snapshots (see text) & This study\\
 \specialrule{0.2pt}{1.5pt}{1.5pt}
-Independent-slab mechanics sample & $m=4$: 3 replicas, 600 s; $m=8$: 6 per force, 1800 s; $m=16$: 3, 1800 s & This study\\
+Independent-slab mechanics sample & 3, 6 and 3 replicas for $m=4$, 8 and 16, respectively; all 1800 s; 6 per force at $m=8$ & This study\\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -366,13 +375,13 @@ Independent-slab mechanics sample & $m=4$: 3 replicas, 600 s; $m=8$: 6 per force
 \input{transport_results}
 
 \section{Discussion and Conclusion}
-In the eight-slab model, increasing the baseline filopodial force increased projected contraction and cohesive degree even though the fraction of attached arms was close to one at every force setting. Attachment occupancy alone therefore did not distinguish networks with markedly different contraction. Changing the slab count produced no comparable ordering of contraction at the common 10~min endpoint.
+Sectioning gave a common area measurement across models: all three volumetric clots contracted less than the independent planar stacks after 30~min of model evolution. The difference also appeared in the spread of fibrin nodes. However, the volumetric sections started with about twice as much projected backbone per slab, and their material could move between depths. The comparison establishes the size and direction of the contraction gap; it does not assign that gap to dimensionality alone.
 
-Sectioning gave a common area measurement across models: all three volumetric clots contracted less than the independent planar stacks at 30~min. The difference also appeared in the spread of fibrin nodes. However, the volumetric sections started with about twice as much projected backbone per slab, and their material could move between depths. The comparison establishes the size and direction of the contraction gap; it does not assign that gap to dimensionality alone.
+In the eight-slab model, increasing the baseline filopodial force increased projected contraction and cohesive degree even though the fraction of attached arms was close to one at every force setting. Attachment occupancy alone therefore did not distinguish networks with markedly different contraction. Changing the slab count produced no comparable ordering of contraction at either 10 or 30~min.
 
-The native-to-projected comparison isolates a representation effect. Extending each footprint through its slab removed valid release positions and delayed escape even from identical starts. In contrast, the projected-to-independent comparison tests which features carry over to a different network population. In both slab models the relative delay declined with mechanical age, although the independent stacks contracted more and retained tracers less than the projections. At each age the independent stacks lay between the other two representations in both admissible volume and mean delay relative to their empty hulls (Fig.~\ref{fig:representation-bridge}). Thus the two slab models agree on a trend without reproducing the native 3D escape times.
+The native-to-projected comparison isolates a representation effect. Extending each footprint through its slab removed valid release positions and delayed escape even from identical starts. In contrast, the projected-to-independent comparison tests which features carry over to a different network population. In both slab representations the relative delay was smaller at 30~min than in the first frame, with similar projected ratios in the first frame and at 10~min. At each age the independent stacks lay between the other two representations in both admissible volume and mean delay relative to their empty hulls (Fig.~\ref{fig:representation-bridge}). The two slab models thus share an endpoint contrast without reproducing native 3D escape times.
 
-For this tracer, native RMST close to its empty-hull value describes escape from the shared admissible starts; it does not imply that the mesh is transparent to all release locations or tracer sizes. Nearly all admissible sites had a verified route out, so the measured delay need not imply trapping. The independent stacks have their own initial architectures, hulls and release locations. A matched-backbone-density comparison would help distinguish architecture from mechanics; escape during contraction is a different experiment from the frozen-state comparisons here.
+Tracer size separates two effects of projection: which sites admit a tracer, and how long escape takes from those sites. Even at $0.75~\mu\mathrm m$, the first-frame native-to-empty $\mathrm{RMST}_{300}$ ratio was 1.04, compared with 1.33 in projection (Table~\ref{tab:size-hull}). Admissible volume fell throughout the tested range, whereas the size dependence of the delay varied with mechanical age and release location. In the $0.5~\mu\mathrm m$ benchmark, nearly all admissible sites had a verified route out, so delayed escape need not imply trapping. The independent stacks have their own initial architectures, hulls and release locations. A matched-backbone-density comparison would help distinguish architecture from mechanics; escape during contraction is a different experiment from the frozen-state comparisons here.
 
 \begingroup\small
 \bibliographystyle{unsrt}
@@ -393,8 +402,137 @@ Here $|\cdot|$ denotes volume. Sampling the same 8,192 centers gives 89.0\% admi
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{figures/seed1_shared_starts.pdf}
-\caption{One clot, two obstacle representations. (A,B) Fixed slice at $y=-0.9~\mu\mathrm m$. Centers within $0.5~\mu\mathrm m$ of the slice are classified at their actual 3D positions. Boxes mark the region enlarged in Fig.~\ref{fig:projection-geometry}B. (C) Side views of 3D paths, free to move in $y$. Start 237 was selected to illustrate a large delay: escape took 60.5~s in native 3D, 60.7~s in the empty hull and 413.5~s in the projection. (D) All 768 shared starts; the star is 237. Four projected times were capped at 1,200~s (open triangles). With this cutoff, 407 starts (53\%) took longer in the projection (above the diagonal), and 228 (30\%) took more than twice as long. See Fig.~\ref{fig:hull-escape} for all three clots.}
+\caption{One clot, two obstacle representations. (A,B) Fixed slice at $y=-0.9~\mu\mathrm m$. Centers within $0.5~\mu\mathrm m$ of the slice are classified at their actual 3D positions. Boxes mark the region enlarged in Fig.~\ref{fig:projection-geometry}B. (C) Side views of 3D paths, free to move in $y$. Start 237 illustrates a large delay: escape took 124.6~s in native 3D, 110.4~s in the empty hull and 1,108.5~s in the projection. (D) All 768 shared starts; the star marks 237. Twenty-seven projected times were capped at 1,200~s (open triangles). With this cutoff, 396 starts (52\%) took longer in projection and 212 (28\%) took more than twice as long. See Fig.~\ref{fig:hull-escape} for all three clots.}
 \label{fig:hull-fit-example}
 \end{figure}
 
+\clearpage
+\section{Slab Count and Initial Network Density}\label{app:slab-density}
+Does a stack that matches the number of platelet profiles in a section also match the whole 3D clot? At $m=8$, each planar slab contains 9 platelet disks, close to the mean of 8.3 profiles per 3D section (Sec.~\ref{sec:virtual-comparison}). A platelet intersecting two adjacent 3D sections contributes a profile to both but is still one platelet. The independent model instead generates new disks in each slab: eight slabs of nine disks give 72 modeled disks, compared with 45 distinct platelets per native clot.
+
+\renewcommand{\thetable}{B\arabic{table}}\setcounter{table}{0}%
+\renewcommand{\theHtable}{densityapp.\arabic{table}}%
+\begin{table}[!ht]
+\centering
+\caption{Initial whole-stack totals relative to native 3D clots. Each entry is the mean planar stack total divided by the mean native clot total; 1 denotes agreement. All groups have the same nominal cylinder volume, so the corresponding density ratios are identical.}
+\label{tab:slab-density}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Quantity & $m=4$ & $m=8$ & $m=16$ \\
+\midrule
+Platelet disks / distinct native platelets & 1.24 & 1.60 & 2.13 \\
+\specialrule{0.2pt}{1.5pt}{1.5pt}
+Planar backbone length / native 3D backbone length & 0.27 & 0.39 & 0.55 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:slab-density} uses the initial planar configurations and the first saved frame of the three native clots (0.01~s). Backbone length is summed along the original fibrin segments, excluding cohesive links. The native denominator is the length measured in three dimensions, not its shorter $xy$ projection used in Sec.~\ref{sec:virtual-comparison}. Of the three slab counts, $m=4$ came closest to the native platelet count and $m=16$ came closest to the native backbone length. Thus, $m=8$ is an intermediate reference for transport, not a match to both whole-clot densities.
+
+\clearpage
+\section{Tracer Size at Fixed Free Diffusivity}\label{app:tracer-size}
+\begingroup
+\setlength{\intextsep}{6pt}
+From 8,192 candidates per clot and age, we used the first 768 sites that admitted either the chosen diameter (size-specific release) or the largest diameter (fixed-site release) in both geometries. The rules coincide at $0.75~\mu\mathrm m$; only size-specific release samples the additional space available to smaller tracers. At fixed sites, empty-hull walks are identical across diameters.
+
+\renewcommand{\thefigure}{C\arabic{figure}}\setcounter{figure}{0}%
+\renewcommand{\theHfigure}{sizeapp.\arabic{figure}}%
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/tracer_size_release_regen.pdf}
+\caption{Projected minus native $\mathrm{RMST}_{300}$, averaged over three paired clots at the first frame (left) and 30~min (right). Solid lines use the finer step (22.75~ms); the dashed line repeats the fixed-site comparison at 45.51~ms.}
+\label{fig:size-release}
+\end{figure}
+
+\renewcommand{\thetable}{C\arabic{table}}\setcounter{table}{0}%
+\renewcommand{\theHtable}{sizetable.\arabic{table}}%
+\begin{table}[!ht]
+\centering\small
+\caption{Admissible hull volume (fit, \%) and solid-to-empty $\mathrm{RMST}_{300}$ ratio. Ratios use size-specific starts and are formed within each clot before averaging. The $0.50~\mu\mathrm m$ row reproduces the benchmark at 300~s; extending those same first-frame walks to 1,200~s increases the projected-to-empty ratio from 1.28 to 1.77.}
+\label{tab:size-hull}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r rrrr @{\hspace{1.2em}} rrrr@{}}
+\toprule
+& \multicolumn{4}{c}{First frame} & \multicolumn{4}{c}{30 min}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+& \multicolumn{2}{c}{Fit (\%)} & \multicolumn{2}{c}{Ratio} & \multicolumn{2}{c}{Fit (\%)} & \multicolumn{2}{c}{Ratio}\\
+$d$ ($\mu\mathrm m$) & Native & Proj. & Native & Proj. & Native & Proj. & Native & Proj.\\
+\midrule
+0.05 & 98.8 & 82.0 & 1.00 & 1.24 & 98.6 & 80.3 & 0.99 & 1.11\\
+\specialrule{0.2pt}{1pt}{1pt}
+0.075 & 98.5 & 79.5 & 1.00 & 1.23 & 98.3 & 78.0 & 1.00 & 1.11\\
+\specialrule{0.2pt}{1pt}{1pt}
+0.10 & 98.2 & 77.0 & 1.00 & 1.25 & 98.0 & 75.5 & 1.00 & 1.10\\
+\specialrule{0.2pt}{1pt}{1pt}
+0.15 & 97.6 & 72.3 & 1.01 & 1.25 & 97.3 & 71.2 & 1.00 & 1.12\\
+\specialrule{0.2pt}{1pt}{1pt}
+0.25 & 95.8 & 63.6 & 1.00 & 1.25 & 95.5 & 63.7 & 1.01 & 1.09\\
+\specialrule{0.2pt}{1pt}{1pt}
+0.35 & 93.3 & 55.7 & 1.01 & 1.25 & 93.1 & 57.4 & 1.00 & 1.08\\
+\specialrule{0.2pt}{1pt}{1pt}
+0.50 & 89.3 & 46.3 & 1.03 & 1.28 & 88.9 & 48.7 & 1.01 & 1.06\\
+\specialrule{0.2pt}{1pt}{1pt}
+0.75 & 80.7 & 33.1 & 1.04 & 1.33 & 80.6 & 37.9 & 0.98 & 1.06\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At fixed sites, the mean change in delay from 0.05 to $0.75~\mu\mathrm m$ was $+3.2$~s in the first frame (clot range $+1.0$ to $+6.4$~s) and $-2.0$~s at 30~min ($-3.4$ to $-0.2$~s). Coarser-step means were $+2.9$ and $-0.1$~s, respectively. The intermediate diameters did not show a monotonic trend.
+\endgroup
+
+\clearpage
+\section{Mechanical Inputs for the Native and Independent Reference Cohorts}
+\begingroup
+\renewcommand{\thetable}{S\arabic{table}}\setcounter{table}{0}%
+\renewcommand{\theHtable}{cohorttable.\arabic{table}}%
+\begin{table}[!ht]
+\centering\small
+\caption{Initial native 3D networks. Counts are taken from the simulation inputs, before subdivision of fibrin links or formation of cohesive links. Seeds specify the initial geometry.}
+\label{tab:native-inputs}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Initialization seed & Fibrin nodes & Initial fibrin links & Platelets\\
+\midrule
+1 & 992 & 2,056 & 45\\
+\specialrule{0.2pt}{1pt}{1pt}
+2 & 992 & 2,023 & 45\\
+\specialrule{0.2pt}{1pt}{1pt}
+3 & 992 & 2,056 & 45\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Mechanical settings of the two reference cohorts. Values describe the simulations analyzed here. The eight-slab projection of each native clot uses that clot's mechanical trajectory; it is not a third mechanical simulation.}
+\label{tab:reference-mechanics}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{.28\linewidth}p{.32\linewidth}p{.33\linewidth}@{}}
+\toprule
+Setting & Native 3D clots & Independent planar stacks\\
+\midrule
+Replicate and sample size & One volumetric clot; $n=3$ & One stack of eight independently evolved slabs; $n=6$\\
+\specialrule{0.2pt}{1pt}{1pt}
+Initial geometry and motion & Cylinder of radius $24~\mu\mathrm m$ and height $32~\mu\mathrm m$; motion in $x,y,z$ & Eight disks of radius $24~\mu\mathrm m$ assigned to $4~\mu\mathrm m$ sections; motion in $x,y$, with no forces between slabs\\
+\specialrule{0.2pt}{1pt}{1pt}
+Platelets & 45 spheres per clot & 9 disks per slab; 72 per stack\\
+\specialrule{0.2pt}{1pt}{1pt}
+Platelet radius; fibrin radius & $1.13~\mu\mathrm m$; $0.05~\mu\mathrm m$ & $1.13~\mu\mathrm m$; $0.05~\mu\mathrm m$\\
+\specialrule{0.2pt}{1pt}{1pt}
+Baseline filopodial traction, $f_0$ & $2.233~\mathrm{nN}$ & $2.233~\mathrm{nN}$\\
+\specialrule{0.2pt}{1pt}{1pt}
+Platelet-pair energy scale, $\epsilon$ & $16~\mathrm{nN\,\mu m}$ & $16~\mathrm{nN\,\mu m}$\\
+\specialrule{0.2pt}{1pt}{1pt}
+Pair-force zero crossing; cutoff & $1.812~\mu\mathrm m$; $2.26~\mu\mathrm m$ & $1.812~\mu\mathrm m$; $2.26~\mu\mathrm m$\\
+\specialrule{0.2pt}{1pt}{1pt}
+Mechanical integration & Fixed 1~ms step & 1~ms outer step with adaptive substeps\\
+\specialrule{0.2pt}{1pt}{1pt}
+Saved mechanical interval & First frame at 0.01~s, then every minute to 30~min & 68 frames from 0 to 30~min\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\parbox{\linewidth}{\footnotesize The zero crossing is the center-to-center distance at which platelet-pair contact changes from repulsion to attraction. At a given separation, both mechanical implementations use the same scalar force (Eq.~\ref{eq:platelet-platelet-scalar}).}
+\end{table}
+\endgroup
 \end{document}

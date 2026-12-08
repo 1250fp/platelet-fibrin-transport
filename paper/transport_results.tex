@@ -1,9 +1,9 @@
 \FloatBarrier
 \raggedbottom
-\section{Results: Escape Across the Three Representations}
+\section{Results}
 \label{sec:hull-escape-results}
-\subsection{Native Clots and Their Own Projections}
-In the first frozen frame, a tracer fit at 89.3\% of sampled hull positions in native 3D but at only 46.3\% in the eight-slab projection (Fig.~\ref{fig:hull-escape}A). At 30~min the corresponding fractions were 88.9\% and 48.7\%. Among admissible native positions, all but one had a verified path to the hull; the exception was in clot 1 at 30~min. In the projections, 98.2--98.9\% of admissible positions were certified on average across clots, depending on age. The remaining positions were unresolved, not classified as disconnected.
+\subsection{Paired Escape from Native Clots and Their Projections}
+In the first frozen frame, a tracer fit at 89.3\% of sampled hull positions in native 3D but at only 46.3\% in the eight-slab projection (Fig.~\ref{fig:hull-escape}A). At 30~min the corresponding fractions were 88.9\% and 48.7\%. Among admissible native positions, all but one had a verified path to the hull; the exception was in clot 1 at 30~min. In the projections, 98.2--98.9\% of admissible positions were certified on average across clots, depending on age. The search left the remaining positions unresolved.
 
 \begin{figure*}[!t]
 \centering
@@ -12,7 +12,7 @@ In the first frozen frame, a tracer fit at 89.3\% of sampled hull positions in n
 \label{fig:hull-escape}
 \end{figure*}
 
-Projection also delayed escape from the \emph{same} valid positions (Fig.~\ref{fig:hull-escape}B; Table~\ref{tab:hull-rmst}). In the first frame, 23.9\% of tracers remained inside the projection at 300~s, versus 14.2\% in native 3D (Fig.~\ref{fig:hull-escape}C). Following the same walks to 1,200~s increased the projected-to-empty RMST ratio from 1.28 to 1.77, whereas the native-to-empty ratio changed only from 1.03 to 1.05. The longer window captures more of the projected trajectories' slow tail; survival to the cutoff is not evidence of permanent trapping.
+Projection also delayed escape from the \emph{same} valid positions (Fig.~\ref{fig:hull-escape}B; Table~\ref{tab:hull-rmst}). In the first frame, 23.9\% of tracers remained inside the projection at 300~s, versus 14.2\% in native 3D (Fig.~\ref{fig:hull-escape}C). Following the same walks to 1,200~s increased the projected-to-empty RMST ratio from 1.28 to 1.77, whereas the native-to-empty ratio changed only from 1.03 to 1.05. The longer window captures more of the projected trajectories' slow tail; tracers still inside at the cutoff were right-censored.
 
 \begin{table}[!htbp]
 \centering\small
@@ -40,12 +40,12 @@ Snapshot & Empty & Native & Projected & $\Delta$ \\
 \end{tabular}
 \end{table}
 
-The paired increase in $\mathrm{RMST}_{1200}$ ranged from 87.7 to 90.9~s across the three clots in the first frame and from 27.0 to 47.2~s at 30~min. It was positive in every clot at both steps and all three ages. Halving the step changed individual RMST estimates by up to 16.9~s and survival by up to 2.3 percentage points at the four checkpoints (100, 300, 600 and 1,200~s). These checks support the direction of the effect, not numerical equivalence.
+The paired increase in $\mathrm{RMST}_{1200}$ ranged from 87.7 to 90.9~s across the three clots in the first frame and from 27.0 to 47.2~s at 30~min. It was positive in every clot at both steps and all three ages. Halving the step changed individual RMST estimates by up to 16.9~s and survival by up to 2.3 percentage points at the four checkpoints (100, 300, 600 and 1,200~s). Refinement preserved the direction of the effect; the two steps did not establish equivalence of the absolute times.
 
 Increasing tracer diameter from 0.05 to $0.75~\mu\mathrm m$ reduced the admissible fraction of the projected hull from 82\% to 33\% in the first frame and from 80\% to 38\% at 30~min (Table~\ref{tab:size-hull}). Projection prolonged $\mathrm{RMST}_{300}$ relative to native 3D at every diameter in all three clots. Across the eight diameters and two ages, size-specific starts gave native-to-empty ratios of 0.98--1.04, versus 1.06--1.33 in projection. From fixed starts, the largest tracer incurred 3.2~s more projection delay than the smallest in the first frame at the finer step. At 30~min the mean endpoint difference was $-2.0$~s from fixed starts and $-6.2$~s when starts were selected separately for each diameter (Fig.~\ref{fig:size-release}). Less room to fit did not translate into a consistently larger delay.
 
-\subsection{Projected Versus Independent Stacks}
-At all three ages the independent stacks admitted a larger fraction of candidate centers than the projections, but a smaller fraction than native 3D (Figs.~\ref{fig:hull-escape}A and~\ref{fig:representation-bridge}A). In the independent stacks this fraction was 67.4\%, 75.8\% and 76.6\% in the first frame, at 10~min and at 30~min, respectively. At each age, a route to the hull was certified for more than 99.9\% of admissible starts on average. Of 4,608 released tracers per age, 79, 22 and 12 remained inside at 1,200~s at the first, 10 and 30~min states. Unresolved geometric connectivity and survival to the cutoff are distinct outcomes.
+\subsection{Escape from Projected and Independently Generated Stacks}
+We next compared separate groups: six independent stacks against the projections of the three native clots. At all three ages the independent stacks admitted a larger fraction of candidate centers than the projections, but a smaller fraction than native 3D (Figs.~\ref{fig:hull-escape}A and~\ref{fig:representation-bridge}A). In the independent stacks this fraction was 67.4\%, 75.8\% and 76.6\% in the first frame, at 10~min and at 30~min, respectively. At each age, a route to the hull was certified for more than 99.9\% of admissible starts on average. Of 4,608 released tracers per age, 79, 22 and 12 remained inside at 1,200~s at the first, 10 and 30~min states.
 
 \begin{figure*}[!t]
 \centering
@@ -54,6 +54,6 @@ At all three ages the independent stacks admitted a larger fraction of candidate
 \label{fig:representation-bridge}
 \end{figure*}
 
-In the independent stacks, $\mathrm{RMST}_{300}$ was 126.5, 108.5 and 89.7~s at the first frame, 10~min and 30~min. Extending the window to 1,200~s gave $196.1\pm13.7$, $152.7\pm7.9$ and $117.2\pm6.4$~s (mean $\pm$ SD, six stacks); the matched empty-hull means were 121.4, 110.8 and 88.1~s. The within-stack $\mathrm{RMST}_{1200}$ ratios were $1.62\pm0.07$, $1.38\pm0.07$ and $1.33\pm0.06$ (Fig.~\ref{fig:representation-bridge}B). At each age they lay between the projections (1.77, 1.77 and 1.47) and native 3D (1.05 at each age). The projection showed less relative delay at 30~min than at either earlier age; the independent ratio declined at each successive age. These between-cohort differences are not paired projection effects.
+In the independent stacks, $\mathrm{RMST}_{300}$ was 126.5, 108.5 and 89.7~s at the first frame, 10~min and 30~min. Extending the window to 1,200~s gave $196.1\pm13.7$, $152.7\pm7.9$ and $117.2\pm6.4$~s (mean $\pm$ SD, six stacks); the matched empty-hull means were 121.4, 110.8 and 88.1~s. The within-stack $\mathrm{RMST}_{1200}$ ratios were $1.62\pm0.07$, $1.38\pm0.07$ and $1.33\pm0.06$ (Fig.~\ref{fig:representation-bridge}B). At each age they lay between the projections (1.77, 1.77 and 1.47) and native 3D (1.05 at each age). The projection showed less relative delay at 30~min than at either earlier age; the independent ratio declined at each successive age.
 
 Placing the independent hull at the outer slab faces rather than at the node midplanes increased mean $\mathrm{RMST}_{1200}$ to 226.3, 181.2 and 134.6~s. The solid-to-empty ratios (1.64, 1.44 and 1.36) remained between the native and projected means at all three ages. For the midplane hull, halving the step changed individual RMST estimates by at most 13.5~s and checkpoint survival by at most 2.6 percentage points. Every independent stack retained tracers longer than its matched empty hull at both steps. Absolute times remain sensitive to the chosen hull.

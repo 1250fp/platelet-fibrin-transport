@@ -1,16 +1,14 @@
-\section{Results: Clot Contraction and Planar Mechanics}
-\label{sec:mechanics-results}
-\subsection{Independent Slabs Compared with Sections of Three Volumetric Clots}
+\subsection{Contraction of Independent Slabs and Tracked 3D Material}
 \label{sec:virtual-comparison}
-After 30~min of model evolution, the six independent eight-slab stacks at the reference traction ($f_0=2.233~\mathrm{nN}$) had lost $56.8\pm2.9$\% of their initial projected envelope area, compared with $20.2\pm1.6$\% for material tracked in the three volumetric clots (Fig.~\ref{fig:virtual-sections}). The independent stacks began with about half as much projected fibrin backbone per slab: $986\pm17~\mu\mathrm m$ versus $2028\pm28~\mu\mathrm m$ in the 3D sections. These are projected centerline lengths, not fibrin mass. Initial platelet profile counts were closer: 9 per independent slab versus $8.3\pm0.2$ per 3D section. The contraction difference therefore cannot be attributed to confinement to a plane alone. Values are means $\pm$ sample SD across clots.
+We compared changes in projected envelope area to see how the two types of slab reorganized mechanically. After 30~min of model evolution, the six independent eight-slab stacks at the reference traction ($f_0=2.233~\mathrm{nN}$) had lost $56.8\pm2.9$\% of their initial projected envelope area, compared with $20.2\pm1.6$\% for material tracked in the three volumetric clots (Fig.~\ref{fig:virtual-sections}). The independent stacks began with about half as much projected fibrin backbone per slab: $986\pm17~\mu\mathrm m$ versus $2028\pm28~\mu\mathrm m$ in the 3D sections. Initial platelet profile counts were closer: 9 per independent slab versus $8.3\pm0.2$ per 3D section. Thus, initial network density and freedom of axial motion both differed between cohorts. Values are means $\pm$ sample SD across clots.
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\linewidth]{figures/representative_envelopes_regen.pdf}\par
-\includegraphics[width=\linewidth]{figures/mechanics_three_clots_regen.pdf}
+\includegraphics[width=0.47\textwidth]{figures/representative_envelopes_regen.pdf}\hfill
+\includegraphics[width=0.47\textwidth]{figures/mechanics_three_clots_regen.pdf}
 \caption{Projected envelope contraction. (a) Independent slab 5 of stack 1 and the fixed $0\le z<4~\mu\mathrm m$ section of 3D clot 1, at the same scale. Shading is the convex hull of fibrin nodes and platelet centers; dashed outlines mark the initial envelopes. (b) Area loss summed over eight slabs per clot. Lines and bands are means and sample SDs across six independent stacks or three volumetric clots. The two 3D curves follow the same material or the same depths.}
 \label{fig:virtual-sections}
-\end{figure}
+\end{figure*}
 
 The difference was already apparent at 10~min: the independent stacks had lost $26.8\pm1.4$\% of their initial envelope area, compared with $7.1\pm0.7$\% for tracked 3D material. Holding section depth fixed instead of following the same material gave $21.8\pm2.4$\% area loss at 30~min in the volumetric clots. Of the 45 platelet centers in each volumetric clot, 33, 28 and 29, respectively, ended in a different section from where they began.
 
@@ -31,7 +29,7 @@ The independent-slab mechanics cohort comprises 24 clot--condition records and 2
 \small
 \setlength{\tabcolsep}{6pt}
 \renewcommand{\arraystretch}{1.08}
-\caption{Mechanical endpoint summaries. Entries are mean $\pm$ sample standard deviation across $n$ clot replicas, not confidence intervals or variability across individual slabs.}
+\caption{Mechanical endpoints are means $\pm$ sample standard deviations across the $n$ clot replicas in each condition.}
 \label{tab:mechanics-endpoints}
 \begin{tabular}{@{}rrrrrrr@{}}
 \toprule
@@ -60,10 +58,10 @@ The independent-slab mechanics cohort comprises 24 clot--condition records and 2
 \end{tabular}
 \end{table*}
 
-At $m=8$, the mean envelope contraction at 30 min increases from 24.0\% at $f_0=0$ to 56.8\% at 2.233 nN and 70.7\% at 4.466 nN. The corresponding mean cohesive degrees are 1.44, 2.45, and 2.84. In each of the six seed-matched replicas, both contraction and cohesive degree increased across the three force settings at 10 and 30 min. The sample standard deviations in Table~\ref{tab:mechanics-endpoints} quantify between-clot variability, not numerical error or uncertainty in a population mean. As specified in Eq.~\eqref{eq:wlctraction}, the zero-baseline setting still retains stiffness-dependent filopodial traction and is not a passive-network control.
+At $m=8$, the mean envelope contraction at 30 min increases from 24.0\% at $f_0=0$ to 56.8\% at 2.233 nN and 70.7\% at 4.466 nN. The corresponding mean cohesive degrees are 1.44, 2.45, and 2.84. In each of the six seed-matched replicas, both contraction and cohesive degree increased across the three force settings at 10 and 30 min. As specified in Eq.~\eqref{eq:wlctraction}, stiffness-dependent filopodial traction remains active at zero baseline.
 
 \subsection{Comparison Across Slab Counts}
-At $f_0=2.233$ nN, mean contractions for $m=4$, 8, and 16 were 30.6\%, 26.8\%, and 27.2\% at 10 min, and 60.1\%, 56.8\%, and 61.3\% at 30 min. The eight-slab mean was lowest at both times; contraction did not vary monotonically with slab count. Mean cohesive degrees at 30 min were 2.62, 2.45, and 2.44, respectively. Changing $m$ also changes the prescribed planar platelet and junction counts, and the groups have unequal replication. The comparison therefore does not isolate a thickness effect or establish mechanical convergence with $m$.
+At $f_0=2.233$ nN, mean contractions for $m=4$, 8, and 16 were 30.6\%, 26.8\%, and 27.2\% at 10 min, and 60.1\%, 56.8\%, and 61.3\% at 30 min. The eight-slab mean was lowest at both times; contraction did not vary monotonically with slab count. Mean cohesive degrees at 30 min were 2.62, 2.45, and 2.44, respectively. Each slab count changes both the section thickness and the prescribed numbers of platelets and junctions. With unequal group sizes, these contrasts describe the three configurations tested rather than convergence in thickness alone.
 
 \subsection{Attachment Occupancy and Continuing Evolution}
-Filopodial attachment is nearly saturated at the reported endpoints, with mean occupied fractions between 99.5\% and 100\%. For the $m=8$, $f_0=2.233$ nN condition, all arms are attached by the first saved 1 s frame. This does not imply persistent attachment to the same nodes or constant force per arm. Mechanical reorganization continues after occupancy saturates: from 25 to 30 min, mean contraction increases by a further 3.4, 5.5, and 5.0 percentage points at $f_0=0$, 2.233, and 4.466 nN, respectively. Accordingly, the 30 min endpoints are finite-time observations, not demonstrated mechanical equilibria.
+Filopodial attachment is nearly saturated at the reported endpoints, with mean occupied fractions between 99.5\% and 100\%. For the $m=8$, $f_0=2.233$ nN condition, all arms are attached by the first saved 1 s frame. Occupancy records whether an arm is attached at a given time; its attachment site and force can change. Mechanical reorganization continues after occupancy saturates: from 25 to 30 min, mean contraction increases by a further 3.4, 5.5, and 5.0 percentage points at $f_0=0$, 2.233, and 4.466 nN, respectively.
